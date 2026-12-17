@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F1">
+<meta name="apple-mobile-web-app-title" content="楊婷聿 Portfolio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Yang Tingyu Portfolio — 個人作品集</title>
+<!-- ═══════════════ Firebase 雲端同步設定（純 Firestore 免費版） ═══════════════
+     資料架構：整站文字與索引存 Firestore / portfolio/site；
+     每張上傳圖片自動壓縮並拆成獨立文件存入 / portfolio/site/imgs/{hash}。
+     所有訪客開啟網頁即透過 onSnapshot 即時讀取雲端資料（免登入）；
+     只有管理員帳號（adminEmail）能寫入。未填 apiKey 時自動退回本機儲存模式。 -->
+<script>
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAtypV5AA6dY7XkqDREH4tXWKGJ_Ih0wUs",
+  authDomain: "ourdiary-ccf4f.firebaseapp.com",
+  projectId: "ourdiary-ccf4f",
+  storageBucket: "ourdiary-ccf4f.firebasestorage.app",
+  messagingSenderId: "503641383901",
+  appId: "1:503641383901:web:85cdf710ae175c36d4cc34"
+};
+window.FIREBASE_SYNC = {
+  adminEmail: "tingyu9105@gmail.com",
+  adminPassword: "",
+  collection: "portfolio",   // Firestore 集合名稱
+  doc: "site",               // Firestore 文件名稱（整站資料）
+  imgSubcollection: "imgs"   // 獨立圖片子集合名稱
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap"></noscript>
+<style>
+/* ───────── 基礎 ───────── */
+:root{
+  --bg:#fcfcfb; --ink:#141414; --mute:#8a8a87; --line:#e4e4e1; --soft:#f3f3f1;
+  --pad:clamp(20px,4vw,64px);
+  --serif:"Cormorant Garamond","Noto Serif TC",serif;
+  --sans:"Jost","Noto Sans TC",sans-serif;
+  --mono:"IBM Plex Mono",monospace;
+  --hd:var(--serif); --bd:var(--sans);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+body.f-mincho{--hd:var(--serif);--bd:"Noto Serif TC",serif}
+body.f-gothic{--hd:var(--sans);--bd:var(--sans)}
+body.f-mixed{--hd:var(--serif);--bd:var(--sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-size:15px;line-height:1.8;letter-spacing:.03em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+::selection{background:var(--ink);color:var(--bg)}
+.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ital{font-family:var(--serif);font-style:italic}
+.more{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;position:relative;display:inline-block;padding-bottom:4px}
+.more::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:currentColor;transform-origin:right;transition:transform .5s var(--ease)}
+.more:hover::after{transform:scaleX(0);transform-origin:left}
+main{min-height:100vh;padding-top:84px;transition:opacity .45s var(--ease),transform .6s var(--ease)}
+main.leave{opacity:0;transform:translateY(14px)}
+/* 進場 */
+.rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.lr-mask{display:block;overflow:hidden;padding-bottom:.06em}
+.lr-line{display:block;transform:translateY(105%);opacity:1;transition:transform 1.1s var(--ease)}
+.lr-line.in{transform:none}
+/* 跑馬燈 */
+.mq{overflow:hidden;white-space:nowrap;user-select:none}
+.mq-track{display:inline-flex;animation:mq linear infinite}
+.mq-item{flex:none;padding-right:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq:hover .mq-track{animation-play-state:paused}
+/* ───────── Loader ───────── */
+.loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:clip-path 1s cubic-bezier(.76,0,.24,1);clip-path:inset(0 0 0 0)}
+.loader.out{clip-path:inset(0 0 100% 0)}
+.loader-inner{text-align:center}
+.loader-name{font-family:var(--hd);font-size:clamp(44px,7vw,96px);font-weight:400;letter-spacing:.3em;padding-left:.3em;line-height:1.2}
+.loader-name span{display:inline-block;opacity:0;transform:translateY(30px);filter:blur(6px);animation:ld-in 1s var(--ease) forwards}
+@keyframes ld-in{to{opacity:1;transform:none;filter:none}}
+.loader-en{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mute);margin-top:18px;opacity:0;animation:ld-in 1s .7s var(--ease) forwards;text-transform:uppercase}
+.loader-bar{position:absolute;left:var(--pad);right:var(--pad);bottom:72px;height:1px;background:var(--line)}
+.loader-bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left}
+.loader-num{position:absolute;right:var(--pad);bottom:24px;font-family:var(--mono);font-size:12px;letter-spacing:.2em}
+.loader-meta{position:absolute;left:var(--pad);bottom:24px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+/* ───────── Nav ───────── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;height:84px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;background:color-mix(in oklab,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .5s var(--ease),height .4s var(--ease)}
+.navwrap.hid .nav{transform:translateY(-100%)}
+.nav-logo{display:flex;align-items:baseline;gap:14px}
+.nav-logo b{font-family:var(--hd);font-weight:500;font-size:20px;letter-spacing:.24em}
+.nav-logo span{font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--mute)}
+.nav-links{display:flex;gap:44px}
+.nav-links a{position:relative;height:22px;overflow:hidden;display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-family:var(--mono)}
+.nav-links a span{display:block;height:22px;line-height:22px;transition:transform .5s var(--ease)}
+.nav-links a .nl-zh{font-family:var(--bd);letter-spacing:.2em}
+.nav-links a:hover span{transform:translateY(-100%)}
+.nav-links a.on::before{content:"";position:absolute;left:-12px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.nav-links a.on{overflow:visible}
+.nav-links a.on span:last-child{display:none}
+.nav-links a.on:hover span{transform:none}
+.nav-burger{display:none;width:32px;height:32px;position:relative}
+.nav-burger i{position:absolute;left:4px;right:4px;height:1px;background:var(--ink);transition:transform .5s var(--ease),top .5s var(--ease)}
+.nav-burger i:first-child{top:12px}.nav-burger i:last-child{top:20px}
+.nav-burger.x i:first-child{top:16px;transform:rotate(45deg)}
+.nav-burger.x i:last-child{top:16px;transform:rotate(-45deg)}
+.mnav{position:fixed;inset:0;z-index:49;background:var(--bg);padding:120px var(--pad) 40px;display:flex;flex-direction:column;gap:6px;clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.76,0,.24,1);pointer-events:none}
+.mnav.open{clip-path:inset(0);pointer-events:auto}
+.mnav a{font-family:var(--hd);font-size:52px;line-height:1.25;display:flex;align-items:baseline;gap:14px;opacity:0;transform:translateY(20px);transition:all .7s var(--ease)}
+.mnav a small{font-family:var(--bd);font-size:13px;color:var(--mute);letter-spacing:.2em}
+.mnav.open a{opacity:1;transform:none}
+.mnav-foot{margin-top:auto;font-family:var(--mono);font-size:12px;color:var(--mute)}
+/* ───────── 圖片 ───────── */
+.dimg{position:relative;overflow:hidden;background:var(--soft)}
+.dimg img{width:100%;height:100%;object-fit:contain;transition:transform 1.4s var(--ease),filter .8s var(--ease)}
+.dimg-over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(252,252,251,.88);border:1px dashed var(--ink);opacity:0;pointer-events:none;transition:opacity .3s}
+.dimg-over span{font-family:var(--mono);font-size:12px;letter-spacing:.14em}
+.dimg.over .dimg-over{opacity:1}
+.ph{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--soft) 0 10px,#ececea 10px 11px);font-family:var(--mono);font-size:11px;color:var(--mute)}
+/* ───────── Section head ───────── */
+.sec-head{display:flex;align-items:baseline;gap:20px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:56px}
+.sec-head h2{font-family:var(--hd);font-weight:400;font-size:28px;letter-spacing:.12em}
+.sec-head h2 sup{font-family:var(--mono);font-size:11px;color:var(--mute);margin-left:4px}
+.sec-head .more{margin-left:auto}
+/* ───────── 首頁 A：雜誌 ───────── */
+.ed-hero{position:relative;padding:40px var(--pad) 100px;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;min-height:calc(100vh - 84px)}
+.ed-meta{grid-column:1/5;grid-row:1;display:flex;flex-direction:column;gap:22px;padding-top:12px}
+.ed-role{font-size:14px;letter-spacing:.2em;line-height:2}
+.ed-role em{font-family:var(--serif);font-size:18px;letter-spacing:.04em}
+.ed-name{grid-column:1/9;grid-row:1/3;align-self:start;margin-top:114px;font-weight:400;position:relative;z-index:2;mix-blend-mode:difference;color:#fff;pointer-events:none}
+.ed-zh{font-family:var(--hd);font-size:clamp(18px,1.8vw,26px);letter-spacing:.6em;margin-bottom:8px}
+.ed-en{font-family:var(--serif);font-size:clamp(84px,14vw,230px);line-height:.86;letter-spacing:-.02em;font-weight:400}
+.ed-en .lr-mask:nth-child(2){padding-left:1.1em;font-style:italic}
+.ed-img{grid-column:7/13;grid-row:1/3;position:relative;will-change:transform}
+.ed-img-in .dimg{aspect-ratio:4/5}
+.ed-img-cap{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:12px;letter-spacing:.08em}
+.ed-lead{grid-column:1/6;grid-row:3;margin-top:-464px;max-width:420px}
+.ed-lead p{font-size:15px;line-height:2.1;letter-spacing:.12em}
+.ed-lead .ed-lead-en{font-family:var(--serif);font-style:italic;font-size:17px;letter-spacing:.01em;line-height:1.6;color:var(--mute);margin-top:14px}
+.big-mq{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;font-family:var(--hd);font-size:clamp(40px,7vw,104px);line-height:1.1;letter-spacing:.02em}
+.ed-feat{padding:120px var(--pad) 80px}
+.ed-row{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-bottom:140px;align-items:end}
+.ed-row-img{grid-column:1/8}
+.ed-row-img .dimg{aspect-ratio:3/2}
+.ed-row-img:hover img{transform:scale(1.04)}
+.ed-row-txt{grid-column:9/13;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.ed-row.r .ed-row-img{grid-column:6/13;order:2}
+.ed-row.r .ed-row-txt{grid-column:1/5;order:1;text-align:right;align-items:flex-end}
+.ed-row:nth-child(3n) .ed-row-img{grid-column:2/9}
+.ed-row:nth-child(3n) .ed-row-img .dimg{aspect-ratio:4/5}
+.ed-row-no{font-family:var(--serif);font-size:96px;line-height:.9;font-style:italic;color:var(--line)}
+.ed-row-txt h3{font-family:var(--hd);font-weight:400;font-size:clamp(22px,2.2vw,32px);letter-spacing:.1em;line-height:1.4}
+.ed-row-txt p{color:var(--mute);font-size:18px}
+/* ───────── 首頁 B：美術館 ───────── */
+.ga-hero{display:grid;grid-template-columns:1fr 340px;gap:clamp(24px,5vw,80px);padding:24px var(--pad) 80px;min-height:calc(100vh - 84px);align-items:center}
+.ga-frame{position:relative;height:calc(100vh - 220px);min-height:420px}
+.ga-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s var(--ease),transform 2.4s var(--ease);transform:scale(1.04);pointer-events:none}
+.ga-slide.on{opacity:1;transform:none;pointer-events:auto}
+.ga-slide .dimg{height:100%;background:transparent}
+.ga-slide .dimg img{object-fit:contain}
+.ga-label{display:flex;flex-direction:column;gap:22px;padding-left:28px;border-left:1px solid var(--line)}
+.ga-count{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.14em}
+.ga-count b{color:var(--ink);font-weight:400}
+.ga-label-t{animation:ga-t 1s var(--ease)}
+@keyframes ga-t{from{opacity:0;transform:translateY(12px)}}
+.ga-label-t h2{font-family:var(--hd);font-weight:400;font-size:24px;letter-spacing:.1em;line-height:1.5}
+.ga-label-t p{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--mute);margin-top:6px}
+.ga-label-t .lbl{font-style:normal;margin-top:16px}
+.ga-dots{display:flex;gap:8px}
+.ga-dots button{width:28px;height:2px;background:var(--line);position:relative;overflow:hidden;padding:0}
+.ga-dots button.on::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:left;animation:dot 4.2s linear}
+@keyframes dot{from{transform:scaleX(0)}}
+.ga-intro{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;padding:140px var(--pad);align-items:end}
+.ga-tag{font-family:var(--hd);font-size:clamp(34px,4.6vw,68px);line-height:1.45;letter-spacing:.14em;font-weight:400}
+.ga-intro-r p{line-height:2.2;letter-spacing:.12em;margin-bottom:28px;max-width:400px}
+.thin-mq{border-top:1px solid var(--line);padding:22px 0 80px;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--mute)}
+/* ───────── 首頁 C：直排 ───────── */
+.tg-hero{position:relative;min-height:calc(100vh - 84px);padding:0 var(--pad);overflow:hidden;display:flex;flex-direction:column}
+.tg-grid{position:absolute;inset:0 var(--pad);display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none}
+.tg-grid i{border-left:1px solid var(--line);position:relative}
+.tg-grid i:last-child{border-right:1px solid var(--line)}
+.tg-grid span{position:absolute;top:8px;left:8px;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.tg-vert{position:relative;flex:1;display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:clamp(18px,3vw,48px);padding:60px 4% 40px 0;writing-mode:vertical-rl}
+.tg-vert>*{writing-mode:vertical-rl}
+.tg-v1{font-family:var(--hd);font-weight:400;font-size:clamp(40px,5.4vw,80px);letter-spacing:.3em;line-height:1}
+.tg-v2{font-family:var(--hd);font-size:clamp(40px,5.4vw,80px);letter-spacing:.3em;line-height:1;padding-top:1.4em}
+.tg-v3{font-size:13px;letter-spacing:.5em;color:var(--mute);padding-top:3em}
+.tg-big{position:relative;font-family:var(--sans);font-weight:500;font-size:clamp(56px,10vw,160px);line-height:1;letter-spacing:-.01em;margin:0 calc(var(--pad) * -1)}
+.tg-big .ol{color:transparent;-webkit-text-stroke:1px var(--ink)}
+.tg-meta{position:relative;display:flex;justify-content:space-between;padding:22px 0 28px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.tg-index{padding:120px var(--pad) 100px}
+.tg-row{display:grid;grid-template-columns:70px 1fr 160px 70px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line);position:relative;transition:padding .5s var(--ease),color .4s}
+.tg-row::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.tg-row:hover::before{transform:scaleX(1)}
+.tg-row:hover{padding-left:20px}
+.tg-index:hover .tg-row{color:var(--mute)}
+.tg-index .tg-row:hover{color:var(--ink)}
+.tg-no{font-family:var(--mono);font-size:12px}
+.tg-t{font-family:var(--hd);font-size:clamp(20px,2.4vw,34px);letter-spacing:.08em}
+.tg-c{font-size:13px;letter-spacing:.2em}
+.tg-y{font-family:var(--mono);font-size:12px;text-align:right}
+.tg-peek{position:fixed;left:0;top:0;width:260px;height:320px;z-index:40;pointer-events:none;opacity:0;transition:opacity .4s,transform .25s var(--ease);overflow:hidden}
+.tg-peek.on{opacity:1}
+.tg-peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.15);transition:opacity .4s,transform .8s var(--ease)}
+.tg-peek img.on{opacity:1;transform:none}
+/* ───────── 作品列表 ───────── */
+.pg-head{padding:56px var(--pad) 40px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.pg-title{font-family:var(--serif);font-weight:400;font-size:clamp(76px,12vw,190px);line-height:.88;letter-spacing:-.02em}
+.pg-title .lr-mask:nth-child(2){font-style:italic;padding-left:.6em}
+.pg-sub{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);padding-bottom:14px}
+.filter{position:sticky;top:84px;z-index:20;display:flex;gap:6px 30px;flex-wrap:wrap;padding:18px var(--pad);margin-bottom:40px;background:color-mix(in oklab,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.filter button{position:relative;font-size:14px;letter-spacing:.16em;color:var(--mute);transition:color .3s;padding:4px 0}
+.filter button sup{font-family:var(--mono);font-size:9px;margin-left:3px;vertical-align:super}
+.filter button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transition:transform .5s var(--ease)}
+.filter button:hover{color:var(--ink)}
+.filter button.on{color:var(--ink)}
+.filter button.on::after{transform:scaleX(1)}
+.masonry{position:relative;margin:0 var(--pad);transition:height .8s var(--ease)}
+.m-item{position:absolute;left:0;top:0;transition:none}
+.masonry.ready .m-item{transition:transform .9s var(--ease),opacity .6s var(--ease)}
+.m-item.hide{opacity:0;pointer-events:none}
+.card{display:block}
+.card .dimg img{transition:transform 1.2s var(--ease),filter .8s}
+.card:hover .dimg img{transform:scale(1.05)}
+.card-cap{display:flex;justify-content:space-between;gap:12px;padding-top:14px}
+.card-t{display:flex;gap:12px;align-items:baseline;min-width:0}
+.card-no{font-family:var(--mono);font-size:10px;color:var(--mute);flex:none}
+.card h3{font-weight:400;font-size:14px;letter-spacing:.1em;line-height:1.6;position:relative;background:linear-gradient(var(--ink),var(--ink)) left bottom/0 1px no-repeat;transition:background-size .6s var(--ease)}
+.card:hover h3{background-size:100% 1px}
+.card-m{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mute);line-height:1.7;flex:none}
+.hint{padding:60px var(--pad) 100px;font-size:12px;color:var(--mute);letter-spacing:.1em}
+.hint a{border-bottom:1px solid}
+/* 列表方向變化 */
+body.d-gallery .card .dimg img{filter:grayscale(1)}
+body.d-gallery .card:hover .dimg img{filter:none;transform:scale(1.02)}
+body.d-tategaki .card-cap{border-top:1px solid var(--ink);margin-top:10px;padding-top:10px}
+/* ───────── 作品詳細 ───────── */
+.d-head{padding:56px var(--pad) 50px;max-width:1100px}
+.d-crumb{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);margin-bottom:30px;text-transform:uppercase}
+.d-crumb a:hover{color:var(--ink)}
+.d-title{font-family:var(--hd);font-weight:400;font-size:clamp(36px,5.4vw,80px);line-height:1.25;letter-spacing:.08em}
+.d-en{font-size:clamp(20px,2vw,28px);color:var(--mute);margin-top:14px}
+.d-hero{margin:0 var(--pad)}
+.d-hero .dimg{max-height:88vh;display:flex;align-items:center;justify-content:center}
+.d-hero .dimg img{max-width:100%;max-height:88vh;width:auto;height:auto;object-fit:contain}
+.d-info{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:100px var(--pad)}
+.d-meta{grid-column:1/5}
+.d-meta-r{display:grid;grid-template-columns:110px 1fr;padding:14px 0;border-top:1px solid var(--line)}
+.d-meta-r:last-child{border-bottom:1px solid var(--line)}
+.d-meta dt{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;flex-direction:column;line-height:1.6}
+.d-meta dt small{font-family:var(--bd);letter-spacing:.2em}
+.d-meta dd{font-size:14px;letter-spacing:.1em}
+.d-desc{grid-column:6/13}
+.d-desc-lead{font-family:var(--hd);font-size:clamp(18px,1.7vw,24px);line-height:2.1;letter-spacing:.12em}
+.d-process{padding:40px var(--pad) 100px}
+.d-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.d-step-no{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;color:var(--line);display:block;margin-bottom:20px}
+.d-step h3{font-family:var(--hd);font-weight:400;font-size:22px;letter-spacing:.14em;display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.d-step h3 em{font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.d-step p{color:#555;font-size:14px;line-height:2}
+.d-gal{display:grid;grid-template-columns:5fr 4fr;gap:24px;padding:0 var(--pad) 120px;align-items:start}
+.d-gal-i:nth-child(2){margin-top:120px}
+.d-gal-i .dimg{aspect-ratio:4/5}
+.d-next{display:grid;grid-template-columns:1fr 2fr;border-top:1px solid var(--line)}
+.d-next a{padding:60px var(--pad);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.d-next b{font-family:var(--hd);font-weight:400;letter-spacing:.1em;font-size:18px;position:relative;z-index:1}
+.d-next .lbl{position:relative;z-index:1}
+.d-pn{border-right:1px solid var(--line)}
+.d-nx b{font-size:clamp(28px,4vw,56px);line-height:1.3;transition:color .6s}
+.d-nx .lbl{transition:color .6s}
+.d-nx-img{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1)}
+.d-nx-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+.d-nx:hover .d-nx-img{clip-path:inset(0)}
+.d-nx:hover b,.d-nx:hover .lbl{color:#fff}
+/* ───────── 聯絡 ───────── */
+.ct-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(40px,8vw,140px);padding:60px var(--pad) 140px}
+.ct-item{padding:22px 0;border-top:1px solid var(--line)}
+.ct-item .lbl{display:block;margin-bottom:8px}
+.ct-item p{font-size:16px;letter-spacing:.08em}
+.ct-mail{font-family:var(--serif);font-size:clamp(26px,3vw,42px);letter-spacing:0;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;text-align:left}
+.ct-mail small{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.14em}
+.ct-mail:hover{font-style:italic}
+.ct-s{display:flex;gap:16px}.ct-s span{width:100px;color:var(--mute);font-size:13px}
+.fld{display:block;position:relative;margin-bottom:28px}
+.fld input,.fld textarea,.fld select{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:16px;padding:26px 0 10px;outline:none;transition:border-color .4s;resize:vertical;letter-spacing:.06em;border-radius:0;color:var(--ink);-webkit-appearance:none;appearance:none}
+.fld span{position:absolute;left:0;top:26px;font-size:13px;letter-spacing:.14em;color:var(--mute);pointer-events:none;transition:all .4s var(--ease)}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--ink)}
+.fld input:focus+span,.fld input:not(:placeholder-shown)+span,.fld textarea:focus+span,.fld textarea:not(:placeholder-shown)+span,.fld.sel span{top:0;font-size:10px;font-family:var(--mono)}
+.fld.sel::after{content:"↓";position:absolute;right:0;bottom:12px;font-size:12px;pointer-events:none}
+.btn-fill{position:relative;display:inline-flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:18px 34px;font-size:13px;letter-spacing:.24em;overflow:hidden}
+.btn-fill span{transition:transform .5s var(--ease)}
+.btn-fill:hover span{transform:translateX(6px)}
+.btn-line{border:1px solid var(--ink);padding:16px 28px;font-size:13px;letter-spacing:.2em;transition:background .3s,color .3s}
+.btn-line:hover{background:var(--ink);color:var(--bg)}
+.ct-sent{padding:40px 0}
+.ct-sent h3{font-family:var(--hd);font-weight:400;font-size:34px;letter-spacing:.14em;margin-bottom:10px}
+.ct-sent p{color:var(--mute);margin-bottom:30px}
+/* ───────── 上傳管理 ───────── */
+.ad-form{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,5vw,80px);padding:40px var(--pad) 100px}
+.ad-drop{position:relative;min-height:520px;border:1px dashed #c8c8c4;display:grid;place-items:center;cursor:pointer;transition:border-color .3s,background .3s;background:var(--soft);overflow:hidden}
+.ad-drop:hover,.ad-drop.over{border-color:var(--ink);background:#efefec}
+.ad-drop.has{border-style:solid;border-color:var(--line);background:var(--bg)}
+.ad-drop img{max-height:640px;width:100%;object-fit:contain}
+.ad-drop-t{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ad-plus{font-family:var(--serif);font-size:72px;line-height:1;font-weight:300;transition:transform .6s var(--ease)}
+.ad-drop:hover .ad-plus{transform:rotate(90deg)}
+.ad-drop-t b{font-weight:400;letter-spacing:.2em}
+.ad-drop-t small{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.1em}
+.ad-fields .lbl{margin-bottom:16px}
+.ad-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.chk{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.1em;cursor:pointer;margin:8px 0 32px}
+.chk input{display:none}
+.chk i{width:16px;height:16px;border:1px solid var(--ink);position:relative}
+.chk input:checked+i{background:var(--ink)}
+.chk input:checked+i::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid var(--bg);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.ad-act{display:flex;gap:14px;flex-wrap:wrap}
+.ad-msg{margin-top:20px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;animation:ga-t .6s var(--ease)}
+.ad-list{padding:20px var(--pad) 120px}
+.ad-row{display:grid;grid-template-columns:44px 64px 1fr auto;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ad-no{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.ad-row img{width:64px;height:64px;object-fit:cover}
+.ad-t{display:flex;flex-direction:column;min-width:0}
+.ad-t b{font-weight:400;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-t small{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em}
+.ad-b{display:flex;gap:18px}
+.ad-b button{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);transition:color .3s}
+.ad-b button:hover{color:var(--ink)}
+.ad-b button.confirming{color:#A6483F;font-weight:500}
+/* ───────── Footer ───────── */
+.foot{border-top:1px solid var(--line);margin-top:40px}
+.foot-mq{font-family:var(--hd);font-size:clamp(46px,8vw,120px);line-height:1.2;padding:40px 0 30px;letter-spacing:.02em}
+.foot-mq span{font-style:italic}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;padding:40px var(--pad) 36px;border-top:1px solid var(--line)}
+.foot-grid .lbl{display:block;margin-bottom:12px}
+.foot-mail{font-family:var(--serif);font-size:26px}
+.foot-mail:hover{font-style:italic}
+.foot-s{font-size:13px;letter-spacing:.06em;display:flex;gap:14px}.foot-s span{width:84px;color:var(--mute)}
+.foot-r{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:20px}
+.totop{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.foot-c{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em}
+.empty{padding:140px var(--pad);text-align:center;display:flex;flex-direction:column;gap:20px;align-items:center}
+/* ───────── 手機 ───────── */
+@media (max-width:900px){
+  main{padding-top:68px}
+  .nav{height:68px}
+  .nav-links{display:none}
+  .nav-burger{display:block}
+  .nav-logo span{display:none}
+  .filter{top:68px;gap:4px 20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .filter button{flex:none;font-size:13px}
+  .ed-hero{grid-template-columns:1fr;min-height:0;padding-bottom:60px}
+  .ed-meta,.ed-name,.ed-img,.ed-lead{grid-column:1;grid-row:auto}
+  .ed-img{margin:30px 0 0;transform:none!important}
+  .ed-name{grid-row:auto;align-self:start;margin-top:8px;padding-left:4px}
+  .ed-en{font-size:22vw}
+  .ed-row,.ed-row.r{grid-template-columns:1fr;margin-bottom:80px}
+  .ed-row .ed-row-img,.ed-row.r .ed-row-img,.ed-row:nth-child(3n) .ed-row-img{grid-column:1;order:1}
+  .ed-row .ed-row-txt,.ed-row.r .ed-row-txt{grid-column:1;order:2;text-align:left;align-items:flex-start}
+  .ed-row-no{font-size:56px}
+  .ed-feat{padding-top:80px}
+  .ga-hero{grid-template-columns:1fr;min-height:0}
+  .ga-frame{height:62vh;min-height:0}
+  .ga-label{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px}
+  .ga-intro{grid-template-columns:1fr;padding:80px var(--pad)}
+  .tg-hero{min-height:calc(100svh - 68px)}
+  .tg-grid{grid-template-columns:repeat(3,1fr)}.tg-grid i:nth-child(n+4){display:none}
+  .tg-meta{flex-direction:column;gap:4px}
+  .tg-row{grid-template-columns:40px 1fr 50px}.tg-c{display:none}
+  .tg-peek{display:none}
+  .d-info{grid-template-columns:1fr;padding:60px var(--pad)}
+  .d-meta,.d-desc{grid-column:1}
+  .d-steps{grid-template-columns:1fr;gap:30px}
+  .d-gal{grid-template-columns:1fr}.d-gal-i:nth-child(2){margin-top:0}
+  .d-next{grid-template-columns:1fr}.d-pn{border-right:0;border-bottom:1px solid var(--line)}
+  .ct-grid,.ad-form{grid-template-columns:1fr}
+  .ad-drop{min-height:300px}
+  .ad-row{grid-template-columns:52px 1fr;gap:14px}
+  .ad-no{display:none}.ad-b{grid-column:2}
+  .foot-grid{grid-template-columns:1fr}.foot-r{align-items:flex-start}
+  .sec-head{margin-bottom:36px;flex-wrap:wrap}
+  .card h3{font-size:12px;letter-spacing:.06em}
+  .card-cap{flex-direction:column;gap:2px}.card-m{flex-direction:row;gap:10px}
+}
+</style>
+<style id="theme-v2">
+/* ═══════════════════════════════════════════════════════════
+   Theme v2 — 手繪植物・米紙底・磚紅與橄欖綠
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#FBF8F1; --paper:#FBF8F1; --ink:#231F1C; --mute:#8C8375;
+  --line:#E3DCCC; --soft:#F4EFE3;
+  --red:#A6483F; --red-soft:#C4695D; --olive:#3F4F38; --olive-soft:#6E7C60; --sand:#EADFCB;
+  --serif:"Cormorant Garamond","Noto Serif TC","Songti TC","Songti SC","SimSun",serif;
+  --sans:"Jost","Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif;
+  --hd:var(--serif); --bd:var(--sans);
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+body,body.f-mixed,body.f-mincho,body.f-gothic{--hd:var(--serif); --bd:var(--sans)}
+/* ── 米紙底紋 ── */
+body{
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E");
+  color:var(--ink);
+}
+::selection{background:var(--red);color:#fff}
+/* ── 標題一律宋體，內文一律黑體 ── */
+h1,h2,h3,h4,h5,h6{font-family:var(--hd)}
+.ed-name,.ed-zh,.ed-en,.pg-title,.d-title,.sec-head h2,.card h3,.tg-t,.ad-t b,
+.d-next b,.ga-label-t h2,.ct-sent h3,.loader-name,.foot-mq,.d-step h3,.d-meta dd b,
+.ed-row-txt h3,.ed-contact-name,.brand-name{font-family:var(--hd)}
+.tg-big,.tg-v1,.tg-v2{font-family:var(--hd)}
+/* ── 導覽 ── */
+.nav{background:color-mix(in oklab,var(--paper) 88%,transparent);border-bottom:1px solid var(--line);height:calc(84px + var(--sat));padding:var(--sat) var(--pad) 0}
+.nav-logo{gap:11px;align-items:center}
+.nav-logo b{letter-spacing:.2em}
+.nav-logo span{color:var(--mute)}
+.nav-mark{width:24px;height:24px;flex:none;color:var(--red);margin-top:-2px}
+.nav-mark svg{width:100%;height:100%;display:block}
+.nav-links a.on::before{background:var(--red);width:5px;height:5px}
+.nav-burger i{background:var(--ink)}
+main{padding-top:calc(84px + var(--sat));position:relative;z-index:1}
+/* ── 首頁主視覺 ── */
+.ed-name{mix-blend-mode:normal!important;color:var(--ink)!important}
+.ed-hero{position:relative;z-index:1}
+.ed-role em{color:var(--olive)}
+.ed-img-in{border:1px solid var(--line);padding:10px;background:color-mix(in oklab,var(--paper) 70%,#fff)}
+.ed-img-in .dimg{background:var(--soft)}
+.ed-img-cap{color:var(--mute);padding-left:2px}
+.ed-img-cap::before{content:none}
+.ed-lead p{color:#2c2823}
+.ed-lead .ed-lead-en{color:var(--mute)}
+.big-mq{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in oklab,var(--sand) 32%,transparent)}
+.big-mq span{color:var(--olive)}
+.ed-feat{position:relative}
+.ed-row-no{color:color-mix(in oklab,var(--red) 30%,transparent);font-family:var(--serif)}
+.ed-row-img{border:1px solid var(--line);padding:10px;background:color-mix(in oklab,var(--paper) 60%,#fff);display:block}
+.ed-row-img .dimg{aspect-ratio:3/2}
+.ed-row:nth-child(3n) .ed-row-txt h3{color:var(--ink)}
+.sec-head{border-bottom:1px solid var(--line);position:relative}
+.sec-head h2{letter-spacing:.1em}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:-1px;width:52px;height:2px;background:var(--red)}
+.sec-head .lbl{color:var(--red)}
+.more:hover{color:var(--red)}
+.more::after{background:currentColor}
+/* ── 植物裝飾層（首頁） ── */
+.bot{position:relative;width:100%;height:clamp(190px,28vh,320px);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;overflow:hidden;opacity:.55;margin-top:-8px}
+.bot svg{display:block;height:100%;width:auto}
+.bot-l{transform:translate(3%,3%);height:100%}
+.bot-r{transform:translate(-3%,5%);height:86%}
+@media (max-width:900px){.bot{height:150px;opacity:.6;margin-top:-4px}.bot{justify-content:center}.bot-r{display:none}.bot-l{transform:translate(0,4%);height:100%}}
+/* ── 首頁：關於我 / 聯絡資訊 ── */
+.ed-contact{position:relative;padding:clamp(64px,8vw,120px) var(--pad) clamp(80px,9vw,140px);border-top:1px solid var(--line);overflow:hidden}
+.ed-contact::before{content:"";position:absolute;right:-60px;top:-40px;width:280px;height:280px;border:1px solid var(--line);border-radius:50%;opacity:.55;pointer-events:none}
+.ed-contact-inner{position:relative;display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:start}
+.ed-portrait{position:relative;padding:10px;border:1px solid var(--line);background:color-mix(in oklab,var(--paper) 70%,#fff)}
+.ed-portrait .dimg{aspect-ratio:4/5;background:var(--soft)}
+.ed-portrait .ph{font-size:10px;letter-spacing:.1em;line-height:1.9;text-align:center;padding:0 14px}
+.ed-portrait-cap{display:block;margin-top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.ed-portrait-cap b{color:var(--red);font-weight:400}
+.ed-contact-body{padding-top:4px}
+.ed-contact-name{font-size:clamp(32px,4.4vw,58px);letter-spacing:.18em;line-height:1.25}
+.ed-contact-en{font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.7vw,24px);color:var(--olive);margin-top:4px;letter-spacing:.02em}
+.ed-contact-role{margin-top:14px;font-size:13px;letter-spacing:.18em;color:var(--mute)}
+.ed-contact-role i{font-style:normal;color:var(--red);margin:0 8px}
+.ed-contact-list{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,4vw,54px);border-top:1px solid var(--line);max-width:760px}
+.ed-contact-list a{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line);transition:color .35s var(--ease)}
+.ed-contact-list a:last-child{grid-column:1/-1}
+.ed-contact-list a:hover{color:var(--red)}
+.ci{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--olive);transition:.35s var(--ease)}
+.ed-contact-list a:hover .ci{border-color:var(--red);color:var(--red);transform:rotate(-6deg)}
+.ci svg{width:14px;height:14px;display:block}
+.ci-b{display:flex;flex-direction:column;min-width:0}
+.ci-b .lbl{font-size:9px;letter-spacing:.2em;color:var(--mute);line-height:1.5}
+.ci-b b{font-family:var(--bd);font-weight:400;font-size:15px;letter-spacing:.04em;line-height:1.6;word-break:break-all}
+.ed-contact-sig{margin-top:26px;display:flex;align-items:center;gap:14px}
+.ed-contact-sig svg{width:46px;height:14px;color:var(--red);flex:none}
+.ed-contact-sig span{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--mute)}
+/* ── 卡片 ── */
+.card .dimg{border:1px solid var(--line);background:var(--soft);aspect-ratio:4/3}
+.card:hover .dimg{border-color:color-mix(in oklab,var(--red) 45%,var(--line))}
+.card-no{color:var(--red);letter-spacing:.05em}
+.card h3{letter-spacing:.08em}
+.card-m span:last-child{color:var(--olive-soft)}
+.filter{background:color-mix(in oklab,var(--paper) 92%,transparent);border-color:var(--line)}
+.filter button.on::after{background:var(--red);height:2px}
+.filter button:hover{color:var(--red)}
+.hint a{color:var(--red);border-color:currentColor}
+/* ── 作品內頁 ── */
+.d-crumb a:hover{color:var(--red)}
+.d-en{color:var(--mute)}
+.d-hero{padding:10px;border:1px solid var(--line);background:color-mix(in oklab,var(--paper) 70%,#fff)}
+.d-hero .dimg{max-height:84vh;display:flex;align-items:center;justify-content:center}
+.d-hero .dimg img{max-width:100%;max-height:84vh;width:auto;height:auto;object-fit:contain}
+.d-hero-cap{margin:14px var(--pad) 0;display:flex;gap:12px;align-items:baseline;font-size:12.5px;letter-spacing:.1em;color:#4a453f;line-height:1.9}
+.d-hero-cap i{font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--red);flex:none}
+.d-meta-r dt{color:var(--mute)}
+.d-step-no{color:color-mix(in oklab,var(--red) 26%,transparent)}
+.d-step p{color:#4a453f}
+.d-photos{padding:0 var(--pad) clamp(60px,8vw,110px)}
+.d-photos .sec-head{margin-bottom:36px}
+.d-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.4vw,52px) clamp(20px,3vw,40px);align-items:start}
+.d-photo{display:flex;flex-direction:column}
+.d-photo-wide{grid-column:1/-1}
+.d-photo-img{border:1px solid var(--line);padding:8px;background:color-mix(in oklab,var(--paper) 70%,#fff);aspect-ratio:4/3}
+.d-photo-img img{width:100%;height:100%;object-fit:contain;display:block}
+.d-photo-cap{display:flex;gap:12px;align-items:baseline;padding:12px 2px 0}
+.d-photo-no{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--red);flex:none;padding-top:3px}
+.d-photo-cap p{font-size:13.5px;line-height:1.95;letter-spacing:.08em;color:#4a453f;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.d-photo-cap p.empty{color:var(--mute);font-size:12px;letter-spacing:.12em}
+.d-gal-i .dimg{border:1px solid var(--line)}
+.d-next .lbl{color:var(--mute)}
+.d-nx:hover b{color:var(--red)}
+.d-nx-img img{filter:brightness(.5) sepia(.12)}
+/* ── 聯絡頁 ── */
+.ct-item p{letter-spacing:.06em}
+.ct-mail{color:var(--ink)}
+.ct-mail:hover{color:var(--red)}
+.ct-s span{color:var(--olive)}
+.btn-fill{background:var(--ink)}
+.btn-fill:hover{background:var(--red)}
+.btn-line{border-color:var(--ink)}
+.btn-line:hover{background:var(--ink)}
+.fld span{color:var(--mute)}
+.ct-sent h3{color:var(--olive)}
+/* ── 後台 ── */
+.pg-title{letter-spacing:-.01em}
+.pg-sub{color:var(--mute)}
+/* ── 上傳管理密碼閘門 ── */
+.gate{min-height:60vh;display:flex;align-items:center;justify-content:center;padding:60px var(--pad)}
+.gate-in{width:min(460px,100%);text-align:center}
+.gate-in .lbl{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--red);margin-bottom:12px;text-transform:uppercase}
+.gate-in h2{font-family:var(--hd);font-weight:400;font-size:clamp(28px,4vw,44px);letter-spacing:.12em;margin-bottom:14px}
+.gate-in p{font-size:13px;color:var(--mute);letter-spacing:.08em;margin-bottom:34px;line-height:1.9}
+.gate-in .fld{text-align:left;margin-bottom:22px}
+.gate-in input[type=password]{text-align:center;letter-spacing:.4em;font-size:20px}
+.gate-err{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--red);margin-top:16px;min-height:16px}
+.ad-drop{border-color:color-mix(in oklab,var(--olive) 24%,var(--line));background:var(--soft)}
+.ad-drop:hover,.ad-drop.over{border-color:var(--red);background:color-mix(in oklab,var(--sand) 40%,#fff)}
+.ad-plus{color:var(--red)}
+.ad-drop-count{position:absolute;right:12px;top:12px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:4px 9px}
+.ad-drop-multi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.ad-drop-multi img{width:52px;height:52px;object-fit:cover;border:1px solid var(--line)}
+.ad-row{border-color:var(--line)}
+.ad-row img{border:1px solid var(--line)}
+.ad-t b{letter-spacing:.06em}
+.ad-b button:hover{color:var(--red)}
+.ad-badge-cover{display:inline-flex;align-items:center;gap:4px;color:var(--red);font-family:var(--mono);font-size:9px;letter-spacing:.1em;border:1px solid color-mix(in oklab,var(--red) 40%,var(--line));padding:1px 6px;margin-left:6px;vertical-align:1px}
+.ad-photos{margin:0 var(--pad) 60px;padding:34px 0 6px;border-top:1px solid var(--line);transition:background .3s}
+.ad-photos.over{background:color-mix(in oklab,var(--sand) 45%,transparent)}
+.ad-photos .sec-head{margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.ad-photos-hint{font-size:12px;color:var(--mute);letter-spacing:.08em;line-height:1.9;margin-bottom:22px;max-width:680px}
+.ad-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:18px}
+.ad-photo{display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);background:color-mix(in oklab,var(--paper) 80%,#fff);padding:9px}
+.ad-photo.is-cover{border-color:var(--red);box-shadow:0 0 0 1px color-mix(in oklab,var(--red) 32%,transparent)}
+.ad-photo-img{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--soft)}
+.ad-photo-img img{width:100%;height:100%;object-fit:contain;display:block}
+.ad-photo-badge{position:absolute;left:0;top:0;background:var(--red);color:#fff;font-family:var(--mono);font-size:9px;letter-spacing:.12em;padding:4px 8px}
+.ad-photo-no{position:absolute;right:7px;bottom:5px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.ad-photo-acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ad-photo-acts button,.ad-photo-acts label{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--mute);border:1px solid var(--line);padding:5px 7px;cursor:pointer;transition:.25s var(--ease);background:none}
+.ad-photo-acts button:hover,.ad-photo-acts label:hover{color:var(--ink);border-color:var(--ink)}
+.ad-photo-acts button:disabled{opacity:.32;cursor:default;border-color:var(--line)}
+.ad-photo-acts button:disabled:hover{color:var(--mute);border-color:var(--line)}
+.ad-photo-acts button.danger:hover,.ad-photo-acts button.confirming{color:var(--red);border-color:var(--red)}
+.ad-photo-add{border:1px dashed color-mix(in oklab,var(--olive) 26%,var(--line));display:grid;place-items:center;gap:6px;min-height:210px;color:var(--mute);transition:.3s var(--ease)}
+.ad-photo-add span{font-family:var(--serif);font-size:40px;line-height:1}
+.ad-photo-add small{font-size:11px;letter-spacing:.12em;line-height:1.8;text-align:center}
+.ad-photo-add:hover{border-color:var(--red);color:var(--red);background:color-mix(in oklab,var(--sand) 40%,#fff)}
+.fld-sm{margin-bottom:0}
+.fld-sm input{font-size:12.5px;padding:17px 0 5px;letter-spacing:.04em}
+.fld-sm span{top:13px;font-size:10px;letter-spacing:.1em}
+.fld-sm textarea{font-size:12.5px;padding:17px 0 5px;letter-spacing:.04em;line-height:1.7;min-height:56px;resize:vertical}
+/* ── 頁尾 ── */
+.foot{border-color:var(--line);background:color-mix(in oklab,var(--sand) 26%,transparent)}
+.foot-mq span{color:var(--olive)}
+.foot-mail:hover{color:var(--red)}
+.foot-grid{border-color:var(--line);border-top:0}
+.totop:hover{color:var(--red)}
+/* ── Loader ── */
+.loader{background:var(--paper)}
+.loader-bar{background:color-mix(in oklab,var(--line) 70%,#fff)}
+.loader-bar i{background:var(--red)}
+.loader-num{color:var(--olive)}
+/* ── 圖示基底 ── */
+.ico{display:inline-block;vertical-align:-2px;flex:none}
+/* ══════════ 手機 / PWA ══════════ */
+@media (max-width:900px){
+  .nav{height:calc(68px + var(--sat));padding-top:var(--sat)}
+  main{padding-top:calc(68px + var(--sat))}
+  .filter{top:calc(68px + var(--sat))}
+  .mnav{padding-top:calc(104px + var(--sat));padding-bottom:calc(40px + var(--sab))}
+  .mnav a{font-size:44px}
+  .ed-hero{display:flex;flex-direction:column;gap:0;min-height:0;padding:18px var(--pad) 64px}
+  .ed-meta{order:1;padding-top:0;gap:10px;margin-bottom:20px}
+  .ed-role{font-size:12.5px;letter-spacing:.16em;line-height:1.9}
+  .ed-role em{font-size:15px}
+  .ed-name{order:2;position:static;grid-column:auto;grid-row:auto;margin:0;padding:0;mix-blend-mode:normal;color:var(--ink);z-index:auto;pointer-events:none;width:100%}
+  .ed-zh{font-size:13px;letter-spacing:.46em;margin-bottom:12px;color:var(--mute)}
+  .ed-en{font-size:clamp(38px,13.4vw,72px);line-height:1.04;letter-spacing:-.01em}
+  .ed-en .lr-mask:nth-child(2){padding-left:0;font-style:italic}
+  .ed-img{order:3;margin:26px 0 0;transform:none!important}
+  .ed-img-in{padding:8px}
+  .ed-img-in .dimg{aspect-ratio:4/5}
+  .ed-lead{order:4;margin-top:30px;max-width:none}
+  .ed-lead p{font-size:14px;line-height:2.05}
+  .ed-lead .ed-lead-en{font-size:15px}
+  .ed-contact-inner{grid-template-columns:1fr;gap:34px}
+  .ed-portrait{max-width:74%;margin:0 auto}
+  .ed-contact-list{grid-template-columns:1fr;gap:0}
+  .ed-contact-list a:last-child{grid-column:auto}
+  .ed-contact-name{font-size:clamp(28px,9vw,40px);letter-spacing:.14em}
+  .d-photo-grid{grid-template-columns:1fr}
+  .d-hero-cap{margin-left:var(--pad);margin-right:var(--pad);font-size:12px}
+  .ad-photo-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .ad-photo-add{min-height:170px}
+  .ad-photos{margin:0 var(--pad) 40px}
+  .ed-img-cap{font-size:10px}
+  .nav-logo .nav-mark{display:block;width:20px;height:20px}
+  .nav-logo{gap:8px}
+}
+@media (max-width:520px){
+  .ed-en{font-size:clamp(34px,12.6vw,54px)}
+  .ed-zh{font-size:12px}
+  .ed-contact-list a{padding:13px 0}
+  .ci-b b{font-size:14px}
+  .ad-photo-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .ad-photo{padding:7px;gap:7px}
+  .ad-photo-acts button,.ad-photo-acts label{font-size:9px;padding:4px 5px}
+}
+</style>
+<style id="fix-v3">
+/* ═══ v3 修正：字體規則 / 手機 PWA 首頁布局 / 個人資訊 / 封面選擇 ═══ */
+:root{
+  --mono:"Jost","Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif;
+  --serif:"Cormorant Garamond","Noto Serif TC","Songti TC","Songti SC","STSong","PMingLiU","SimSun",serif;
+  --sans:"Jost","Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif;
+}
+.ital,.ed-lead .ed-lead-en,.ga-label-t p,.thin-mq,.ct-mail,.foot-mail,.d-desc-lead,
+.ed-contact-sig span,.d-en,.ed-row-txt p,.ed-img-cap,.ed-portrait-cap,.ct-mail small{font-family:var(--bd)!important;font-style:normal!important}
+.ed-lead .ed-lead-en{font-size:14px;letter-spacing:.04em;line-height:1.9}
+.d-desc-lead{font-size:clamp(15px,1.3vw,18px);letter-spacing:.08em}
+.ct-mail{font-size:clamp(20px,2.4vw,32px)}
+.foot-mail{font-size:20px}
+h1,h2,h3,h4,h5,h6,.ed-name,.ed-zh,.ed-en,.pg-title,.d-title,.sec-head h2,.card h3,.tg-t,.ad-t b,.d-next b,
+.ga-label-t h2,.ga-tag,.ct-sent h3,.loader-name,.d-step h3,.ed-row-txt h3,.ed-contact-name,.ed-contact-en,.mnav a,.nav-logo b{font-family:var(--hd)}
+.d-step h3 em,.mnav a small{font-family:var(--bd)}
+.ed-en .lr-mask{padding-bottom:.26em!important;margin-bottom:-.18em;padding-right:.12em}
+.ed-zh .lr-mask{padding-bottom:.14em}
+.filter{transition:top .5s var(--ease)}
+.navwrap.hid ~ main .filter{top:var(--sat)!important}
+body.is-loading .rv{opacity:0!important;transform:translateY(28px)!important;transition:none!important}
+body.is-loading .lr-line{transform:translateY(105%)!important}
+.nav-mark{width:30px!important;height:30px!important;margin-top:-4px}
+@media (max-width:900px){.nav-logo .nav-mark{width:26px!important;height:26px!important}}
+.home.ed .ed-contact{border-top:1px solid var(--line);padding-top:clamp(56px,7vw,100px);padding-bottom:clamp(64px,8vw,110px)}
+.ed-portrait-up{display:inline-flex;align-items:center;margin-top:10px;font-size:11px;letter-spacing:.14em;color:var(--mute);border-bottom:1px solid currentColor;cursor:pointer;transition:color .3s}
+.ed-portrait-up:hover{color:var(--red)}
+.ed-contact-name{word-break:keep-all}
+.ad-drop-multi img{cursor:pointer;transition:outline-color .2s,transform .2s;outline:2px solid transparent;outline-offset:1px}
+.ad-drop-multi img:hover{transform:translateY(-2px)}
+.ad-drop-multi img.cv{outline-color:var(--red)}
+.ad-drop-tip{text-align:center;font-size:11px;letter-spacing:.1em;color:var(--mute);margin-top:10px}
+.ad-profile{padding:20px var(--pad) 40px}
+.ad-profile-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.ad-profile-pic{aspect-ratio:4/5;border:1px dashed color-mix(in oklab,var(--olive) 26%,var(--line));background:var(--soft);display:grid;place-items:center;cursor:pointer;overflow:hidden;transition:border-color .3s}
+.ad-profile-pic:hover{border-color:var(--red)}
+.ad-profile-pic img{width:100%;height:100%;object-fit:cover}
+.ad-profile-pic span{display:flex;flex-direction:column;align-items:center;font-size:32px;color:var(--mute);line-height:1.2}
+.ad-profile-pic small{font-size:11px;letter-spacing:.12em;margin-top:6px}
+@media (max-width:1024px){
+  .ed-hero{display:flex!important;flex-direction:column;gap:0;min-height:0;padding:22px var(--pad) 56px}
+  .ed-meta{order:1;position:relative;z-index:3;padding-top:0;gap:10px;margin:0 0 22px}
+  .ed-name{order:2;position:relative!important;grid-column:auto;grid-row:auto;margin:0!important;padding:0!important;mix-blend-mode:normal!important;color:var(--ink)!important;z-index:2;width:100%;align-self:stretch}
+  .ed-zh{font-size:13px;letter-spacing:.46em;margin-bottom:10px;color:var(--mute);line-height:1.6}
+  .ed-en{font-size:clamp(38px,11vw,96px);line-height:1.08;letter-spacing:-.01em}
+  .ed-name .lr-mask{padding-bottom:.1em}
+  .ed-en .lr-mask:nth-child(2){padding-left:0}
+  .ed-img{order:3;margin:28px 0 0!important;transform:none!important;position:relative;z-index:1}
+  .ed-lead{order:4;margin-top:30px;max-width:none}
+}
+@media (max-width:900px){
+  .nav{height:calc(64px + var(--sat));padding:var(--sat) max(var(--pad),env(safe-area-inset-right,0px)) 0 max(var(--pad),env(safe-area-inset-left,0px))}
+  main{padding-top:calc(64px + var(--sat))}
+  .filter{top:calc(64px + var(--sat))}
+  .nav-logo{min-width:0;flex:1;overflow:hidden}
+  .nav-logo b{font-size:18px;letter-spacing:.16em;white-space:nowrap}
+  .nav-burger{flex:none}
+  .ed-hero{padding-top:28px}
+  .ed-role{font-size:12.5px}
+  .ad-profile-grid{grid-template-columns:1fr}
+  .ad-profile-pic{max-width:180px}
+  .home.ed .ed-contact{padding-top:56px}
+}
+@media (max-width:520px){
+  .ed-en{font-size:clamp(34px,12.4vw,54px)}
+}
+@media (display-mode:standalone) and (max-width:1024px){
+  .ed-hero{padding-top:34px}
+}
+</style>
+<style id="phc-css">
+/* ── 作品照片輪播（Banner 區） ── */
+.phc{--w:clamp(150px,19vw,280px);--step:calc(var(--w) * .78);padding:18px 0 14px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.phc-track{position:relative;width:100%;height:calc(var(--w) * .75 + 8px)}
+.phc-item{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:4/3;margin:calc(var(--w) * -.375) 0 0 calc(var(--w) * -.5);border:1px solid var(--line);background:var(--soft);overflow:hidden;display:block;cursor:pointer;
+  transform:translateX(calc(var(--o) * var(--step) - var(--o) * var(--ab) * var(--w) * .07)) scale(calc(1 - var(--ab) * .16));
+  opacity:calc(1 - var(--ab) * .24);filter:saturate(calc(1 - var(--ab) * .25)) blur(calc(var(--ab) * .4px));
+  transition:transform .9s cubic-bezier(.2,.7,.1,1),opacity .9s ease,filter .9s ease,box-shadow .5s ease}
+.phc-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.phc-item:not(.is-on):hover{opacity:calc(1 - var(--ab) * .14)}
+.phc-item.is-on{box-shadow:0 14px 36px -18px rgba(40,30,20,.45)}
+.phc-view{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.45));opacity:0;transform:translateY(6px);transition:.35s ease}
+.phc-item.is-on:hover .phc-view{opacity:1;transform:none}
+.phc-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:color-mix(in oklab,var(--paper) 85%,#fff);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s ease}
+.phc:hover .phc-arrow{opacity:.9}
+.phc-prev{left:calc(50% - var(--w) * .5 - 50px)}.phc-next{right:calc(50% - var(--w) * .5 - 50px)}
+.phc-cap{display:flex;gap:14px;align-items:baseline;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--mute)}
+.phc-cap a{color:inherit;text-decoration:none}
+.phc-cap b{color:var(--ink);font-weight:400;letter-spacing:.08em}
+.phc-cap a:hover b{color:var(--red)}
+@media (max-width:640px){.phc{--w:52vw;--step:calc(var(--w) * .62)}.phc-arrow{display:none}}
+@media (prefers-reduced-motion:reduce){.phc-item{transition:none}}
+</style>
+<!-- 載入 React 18 與 ReactDOM 18 官方穩定版本 -->
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script>window.__boot=Math.max(window.__boot||0,1);</script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.__boot=Math.max(window.__boot||0,2);</script>
+</head>
+<body class="f-mixed d-editorial">
+<script>
+/* 相容性保險：瀏覽器封鎖本機儲存時，改用記憶體替身，避免程式中斷白頁 */
+(function(){
+  function stub(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},setItem:function(k,v){m[String(k)]=String(v);},removeItem:function(k){delete m[k];},clear:function(){m={};},key:function(i){return Object.keys(m)[i]||null;}};}
+  function guard(s){["getItem","setItem","removeItem","clear","key"].forEach(function(f){var o=s[f];if(typeof o==="function"){s[f]=function(){try{return o.apply(s,arguments);}catch(e){return f==="getItem"?null:undefined;}};}});return s;}
+  function patch(n){var r=null;try{r=window[n];if(r)r.getItem("__probe__");}catch(e){r=null;}
+    var obj=(r&&typeof r.getItem==="function")?guard(r):stub();
+    try{Object.defineProperty(window,n,{get:function(){return obj;},configurable:true});}catch(e){}}
+  patch("localStorage");patch("sessionStorage");
+  ["IntersectionObserver","ResizeObserver"].forEach(function(n){if(!window[n]){window[n]=function(){this.observe=function(){};this.unobserve=function(){};this.disconnect=function(){};this.takeRecords=function(){return[]};};}});
+  if(!window.matchMedia){window.matchMedia=function(){return{matches:false,media:"",addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){}};};}
+})();
+</script>
+
+<div id="root"></div>
+<div id="boot-warn" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff3f0;color:#b3261e;padding:14px 20px;font-family:sans-serif;font-size:13px;line-height:1.6;text-align:center;border-top:1px solid #f0c2bb"></div>
+<script>
+(function(){
+  function show(m){var d=document.getElementById("boot-warn");if(d){d.style.display="block";d.textContent=m;}}
+  window.__showBootError=show;window.__errShown=false;
+  window.addEventListener("error",function(e){var __m=(e&&e.message)||"";if(/sendBeacon|ResizeObserver loop|Script error/i.test(__m))return;window.__errShown=true;show("程式錯誤："+(e.message||"未知")+(e.lineno?("（第 "+e.lineno+" 行）"):"")+" — 請將此訊息截圖回報");});
+  window.addEventListener("unhandledrejection",function(e){var __r=e&&e.reason,__m=(__r&&(__r.message||String(__r)))||"";if(/sendBeacon|ResizeObserver loop|Script error/i.test(__m))return;window.__errShown=true;show("程式錯誤："+__m+" — 請將此訊息截圖回報");});
+  setTimeout(function(){var r=document.getElementById("root");if(window.__errShown)return;if(!r||r.children.length===0)show("程式啟動中斷於第 "+(window.__boot||0)+" 步（共 7 步），且未捕捉到錯誤訊息。請截圖回報。");},4000);
+})();
+</script>
+<script>
+/* 預設展示圖片（輕量 SVG 視覺，可於「上傳管理」直接替換為實際作品照片並同步至 Firebase） */
+function __svgPoster(w, h, bg, accent, accent2, tag, title, sub) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <rect width="${w}" height="${h}" fill="${bg}"/>
+    <rect x="28" y="28" width="${w-56}" height="${h-56}" fill="none" stroke="#E3DCCC" stroke-width="1.5"/>
+    <circle cx="${w*0.58}" cy="${h*0.42}" r="${Math.min(w,h)*0.22}" fill="${accent}" opacity="0.16"/>
+    <circle cx="${w*0.38}" cy="${h*0.58}" r="${Math.min(w,h)*0.15}" fill="${accent2}" opacity="0.18"/>
+    <line x1="64" y1="${h-140}" x2="${w-64}" y2="${h-140}" stroke="#E3DCCC" stroke-width="1"/>
+    <text x="64" y="96" font-family="Georgia,serif" font-size="14" letter-spacing="4" fill="#8C8375">${tag}</text>
+    <text x="64" y="${h-92}" font-family="Georgia,serif" font-size="30" fill="#231F1C" letter-spacing="3">${title}</text>
+    <text x="64" y="${h-58}" font-family="sans-serif" font-size="13" fill="#8C8375" letter-spacing="2">${sub}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+window.__IMG = {
+  "01.jpg": __svgPoster(800, 1200, "#F6F1E6", "#A6483F", "#3F4F38", "KEY VISUAL · 2026", "白日藝術祭", "HAKUJITSU ART FESTIVAL"),
+  "05.jpg": __svgPoster(1200, 824, "#F3EDE0", "#3F4F38", "#A6483F", "PACKAGING · 2026", "靜物書房 品牌包裝", "STILL LIFE STUDY"),
+  "06.jpg": __svgPoster(800, 1200, "#F8F4EB", "#8C8375", "#A6483F", "BOOK DESIGN · 2025", "《餘白》散文集", "YOHAKU ESSAY COLLECTION"),
+  "12.jpg": __svgPoster(1200, 960, "#F4EFE3", "#A6483F", "#6E7C60", "WEB DESIGN · 2025", "日常器物 品牌官網", "DAILY OBJECTS WEBSITE")
+};
+</script>
+<script>
+/* ───────── 資料：作品、分類、個人資訊 ───────── */
+const PROFILE = {
+  zh: '楊婷聿',
+  en: 'Yang Tingyu',
+  role: '平面 / 品牌設計師',
+  roleEn: 'Graphic & Brand Designer',
+  city: 'Taipei, Taiwan',
+  tagline: ['以白為底，', '讓設計安靜地說話。'],
+  taglineEn: 'Quiet design, clear voice.',
+  email: 'tingyu9105@gmail.com',
+  phone: '+886 900 766 229',
+  socials: [['Behance', '-'], ['LinkedIn', '-']]
+};
+const BASE_PROFILE = JSON.parse(JSON.stringify(PROFILE));
+
+// 套用使用者自訂的個人資訊（姓名 / 英文名 / Email / Instagram / 手機）
+function applyProfile(p) {
+  const base = JSON.parse(JSON.stringify(BASE_PROFILE));
+  p = p || {};
+  ['zh', 'en', 'email', 'phone'].forEach(k => {
+    if (p[k]) base[k] = p[k];
+  });
+  if (p.instagram) base.socials = base.socials.map(x => /instagram/i.test(x[0]) ? [x[0], p.instagram] : x);
+  Object.assign(PROFILE, base);
+}
+
+const CATS = [{
+  key: 'all',
+  zh: '全部',
+  en: 'ALL'
+}, {
+  key: 'banner',
+  zh: 'Banner',
+  en: 'BANNER'
+}, {
+  key: 'social',
+  zh: '社群圖文',
+  en: 'SOCIAL'
+}, {
+  key: 'event',
+  zh: '活動主視覺',
+  en: 'KEY VISUAL'
+}, {
+  key: 'package',
+  zh: '包裝',
+  en: 'PACKAGE'
+}, {
+  key: 'book',
+  zh: '書籍設計',
+  en: 'BOOK'
+}, {
+  key: 'web',
+  zh: '網站設計',
+  en: 'WEB'
+}];
+const catOf = k => CATS.find(c => c.key === k) || CATS[0];
+
+const BASE_WORKS = [{
+  id: 'w01',
+  title: '白日藝術祭 主視覺',
+  en: 'Hakujitsu Art Festival',
+  cat: 'event',
+  year: 2026,
+  client: '白日藝術協會',
+  img: window.__IMG['01.jpg'],
+  ratio: 0.666,
+  featured: true
+}, {
+  id: 'w02',
+  title: '靜物書房 品牌包裝',
+  en: 'Still Life Study — Packaging',
+  cat: 'package',
+  year: 2026,
+  client: '靜物書房',
+  img: window.__IMG['05.jpg'],
+  ratio: 1.456,
+  featured: true
+}, {
+  id: 'w03',
+  title: '《餘白》散文集 書籍設計',
+  en: 'Yohaku — Essay Collection',
+  cat: 'book',
+  year: 2025,
+  client: '山與海出版',
+  img: window.__IMG['06.jpg'],
+  ratio: 0.667,
+  featured: true
+}, {
+  id: 'w05',
+  title: '日常器物 品牌官網',
+  en: 'Daily Objects — Website',
+  cat: 'web',
+  year: 2025,
+  client: 'Daily Objects',
+  img: window.__IMG['12.jpg'],
+  ratio: 1.25,
+  featured: true
+}];
+
+const DEFAULT_DESC = '以「留白」作為敘事的起點，從品牌的核心價值出發，梳理視覺語言與資訊層級。整體採用克制的色彩與細緻的字體排印，讓內容本身成為主角，在安靜中建立辨識度。';
+const DEFAULT_PROCESS = [['研究', 'Research', '訪談與競品分析，整理品牌關鍵字與受眾輪廓。'], ['概念', 'Concept', '發展三個視覺方向，以情緒板與草圖快速驗證。'], ['執行', 'Execution', '完成視覺系統、規範與各尺寸應用延展。']];
+
+// ───────── 本地儲存（作品 / 多張照片 / 首頁人像） ─────────
+const STORE_KEY = 'yb_portfolio_v1';
+function sanitizeStore(s) {
+  const o = s && typeof s === 'object' ? s : {};
+  const out = {
+    added: [],
+    override: {},
+    removed: [],
+    portrait: null,
+    profile: {}
+  };
+  if (Array.isArray(o.added)) out.added = o.added.filter(w => w && typeof w === 'object' && w.id && (w.img || Array.isArray(w.photos) && w.photos.length));
+  if (o.override && typeof o.override === 'object') out.override = o.override;
+  if (Array.isArray(o.removed)) out.removed = o.removed.filter(x => typeof x === 'string');
+  if (typeof o.portrait === 'string') out.portrait = o.portrait;
+  if (o.profile && typeof o.profile === 'object') out.profile = o.profile;
+  return out;
+}
+function loadStore() {
+  try {
+    return sanitizeStore(JSON.parse(localStorage.getItem(STORE_KEY)));
+  } catch (e) {
+    return {
+      added: [],
+      override: {},
+      removed: [],
+      portrait: null,
+      profile: {}
+    };
+  }
+}
+function saveStore(s) {
+  if (FB) pushRemote(s);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    return true;
+  } catch (e) {
+    // 已啟用雲端時，本機只是快取，空間不足不影響同步
+    if (!FB && window.__showBootError) {
+      window.__showBootError('瀏覽器儲存空間已滿（約 5MB），請刪除部分作品照片後再試。');
+    }
+    return false;
+  }
+}
+
+// ───────── Firebase 雲端同步（純 Firestore：文字存 site，每張圖片拆成獨立文件存 imgs 子集合） ─────────
+const FB = (() => {
+  try {
+    const cfg = window.FIREBASE_CONFIG;
+    if (!window.firebase || !cfg || !cfg.apiKey || /請填入/.test(cfg.apiKey)) return null;
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    return {
+      db: firebase.firestore(),
+      auth: firebase.auth(),
+      opt: Object.assign({
+        collection: 'portfolio',
+        doc: 'site',
+        imgSubcollection: 'imgs'
+      }, window.FIREBASE_SYNC || {})
+    };
+  } catch (e) {
+    console.warn('[Firebase] 初始化失敗，改用本機儲存', e);
+    return null;
+  }
+})();
+
+const fbDoc = () => FB.db.collection(FB.opt.collection).doc(FB.opt.doc);
+const fbImgCol = () => fbDoc().collection(FB.opt.imgSubcollection || 'imgs');
+
+const __fbImgCache = {};   // key -> dataURL（避免重複從雲端下載）
+const __fbTokenCache = {}; // dataURL -> "fsimg://key"（避免重複上傳同一張圖）
+let __fbApply = null;      // 由 useWorks 註冊：把雲端資料套用到畫面
+let __fbPending = false;   // 本機有尚未寫入雲端的變更
+let __fbLatest = null;
+let __fbTimer = null;
+let __fbBusy = false;
+const __fbErrShown = {};
+
+// 產生圖片內容的唯一雜湊 ID（相同圖片不會重複佔用雲端空間）
+function fbHash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36) + str.length.toString(36);
+}
+
+// 寫入雲端前，以管理員帳號自動登入 Firebase Authentication
+async function fbEnsureAuth() {
+  if (FB.auth.currentUser) return;
+  const pw = FB.opt.adminPassword || (typeof ADMIN_PASS !== 'undefined' ? ADMIN_PASS : '');
+  await FB.auth.signInWithEmailAndPassword(FB.opt.adminEmail, pw);
+}
+
+// 若單張圖片超過 750KB，自動壓縮以確保低於 Firestore 單筆文件 1MB 上限
+function fbCompressForFirestore(dataUrl, maxLen = 750000) {
+  if (!dataUrl || dataUrl.length <= maxLen) return Promise.resolve(dataUrl);
+  return new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      let q = 0.78;
+      let maxSide = 1280;
+      const run = () => {
+        const s = Math.min(1, maxSide / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * s));
+        c.height = Math.max(1, Math.round(im.height * s));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const out = c.toDataURL('image/jpeg', q);
+        if (out.length <= maxLen || q <= 0.45) {
+          resolve(out);
+        } else {
+          q = +(q - 0.12).toFixed(2);
+          maxSide = Math.round(maxSide * 0.85);
+          run();
+        }
+      };
+      run();
+    };
+    im.onerror = () => resolve(dataUrl);
+    im.src = dataUrl;
+  });
+}
+
+// 將單張圖片存成 Firestore 獨立文件（portfolio/site/imgs/{key}），回傳代碼 "fsimg://{key}"
+async function fbUpload(dataUrl) {
+  if (__fbTokenCache[dataUrl]) return __fbTokenCache[dataUrl];
+  const compressed = await fbCompressForFirestore(dataUrl);
+  const key = fbHash(compressed);
+  const token = 'fsimg://' + key;
+  __fbImgCache[key] = compressed;
+  __fbTokenCache[dataUrl] = token;
+  __fbTokenCache[compressed] = token;
+
+  const docRef = fbImgCol().doc(key);
+  const exists = await docRef.get().then(d => d.exists).catch(() => false);
+  if (!exists) {
+    await docRef.set({
+      src: compressed,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+  return token;
+}
+
+// 寫入前：把整站資料中所有 dataURL 圖片拆成獨立文件上傳，原位改存 "fsimg://key"
+async function fbReplaceImages(obj) {
+  const found = new Set();
+  const walk = v => {
+    if (typeof v === 'string') {
+      if (v.startsWith('data:image')) found.add(v);
+    } else if (v && typeof v === 'object') {
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(obj);
+  const map = {};
+  await Promise.all([...found].map(async d => {
+    map[d] = await fbUpload(d);
+  }));
+  const swap = v => {
+    if (typeof v === 'string') return map[v] || v;
+    if (Array.isArray(v)) return v.map(swap);
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k in v) o[k] = swap(v[k]);
+      return o;
+    }
+    return v;
+  };
+  return swap(obj);
+}
+
+// 讀取後：把雲端資料中的所有 "fsimg://key" 並行從 Firestore 還原為真實圖片 dataURL
+async function fbResolveImages(obj) {
+  const keys = new Set();
+  const walk = v => {
+    if (typeof v === 'string') {
+      if (v.startsWith('fsimg://')) keys.add(v.slice(8));
+    } else if (v && typeof v === 'object') {
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(obj);
+  const missing = [...keys].filter(k => !__fbImgCache[k]);
+  if (missing.length) {
+    await Promise.all(missing.map(async k => {
+      try {
+        const snap = await fbImgCol().doc(k).get();
+        if (snap.exists && snap.data() && snap.data().src) {
+          const src = snap.data().src;
+          __fbImgCache[k] = src;
+          __fbTokenCache[src] = 'fsimg://' + k;
+        }
+      } catch (e) {
+        console.warn('[Firebase] 圖片讀取失敗:', k, e);
+      }
+    }));
+  }
+  const swap = v => {
+    if (typeof v === 'string' && v.startsWith('fsimg://')) {
+      return __fbImgCache[v.slice(8)] || '';
+    }
+    if (Array.isArray(v)) return v.map(swap);
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k in v) o[k] = swap(v[k]);
+      return o;
+    }
+    return v;
+  };
+  return swap(obj);
+}
+
+function pushRemote(s) {
+  __fbPending = true;
+  __fbLatest = s;
+  clearTimeout(__fbTimer);
+  __fbTimer = setTimeout(fbRunPush, 500);
+}
+
+async function fbRunPush() {
+  if (__fbBusy) return;
+  __fbBusy = true;
+  const s = __fbLatest;
+  try {
+    await fbEnsureAuth();
+    const clean = await fbReplaceImages(JSON.parse(JSON.stringify(s)));
+    await fbDoc().set({
+      data: JSON.stringify(clean),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (e) {
+    console.error('[Firebase] 同步失敗', e);
+    const code = e && (e.code || e.message) || 'unknown';
+    if (!__fbErrShown[code]) {
+      __fbErrShown[code] = 1;
+      if (window.__showBootError) {
+        window.__showBootError('雲端同步失敗（' + code + '）— 變更已暫存在此瀏覽器，請檢查 Firebase 設定與規則後再試。');
+      }
+    }
+  }
+  __fbBusy = false;
+  if (__fbLatest !== s) {
+    fbRunPush();
+    return;
+  }
+  __fbPending = false;
+}
+
+// 圖片壓縮成 dataURL（避免 localStorage 爆量）
+function fileToImage(file, max = 1600) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = reject;
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const s = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(im.width * s);
+        c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        resolve({
+          src: c.toDataURL('image/jpeg', 0.88),
+          ratio: +(c.height / c.width).toFixed(3)
+        });
+      };
+      im.onerror = reject;
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ══════ 多張照片模型（每件作品：photos[] + coverId） ══════ */
+const newPid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function normalizePhotos(w) {
+  let list = Array.isArray(w.photos) ? w.photos.filter(p => p && p.src) : [];
+  if (!list.length && w.img) list = [{
+    id: 'p0',
+    src: w.img,
+    ratio: w.ratio || 1,
+    cap: ''
+  }];
+  return list.map((p, i) => ({
+    id: p.id || 'p' + i,
+    src: p.src,
+    ratio: p.ratio || 1,
+    cap: p.cap || ''
+  }));
+}
+
+// 對「已上傳作品」或「預設作品」統一寫入：base 作品寫進 override，added 作品直接改
+function mutateWork(s, id, fn) {
+  const added = s.added.find(w => w.id === id);
+  if (added) {
+    added.photos = normalizePhotos(added);
+    fn(added);
+    if (!added.photos.some(p => p.id === added.coverId)) added.coverId = added.photos[0] ? added.photos[0].id : null;
+    return s;
+  }
+  const base = BASE_WORKS.find(w => w.id === id) || {};
+  const cur = {
+    ...base,
+    ...(s.override[id] || {})
+  };
+  cur.photos = normalizePhotos(cur);
+  fn(cur);
+  if (!cur.photos.some(p => p.id === cur.coverId)) cur.coverId = cur.photos[0] ? cur.photos[0].id : null;
+  const o = s.override[id] || {};
+  s.override[id] = {
+    ...o,
+    photos: cur.photos,
+    coverId: cur.coverId
+  };
+  return s;
+}
+
+function useWorks() {
+  const [store, setStore] = React.useState(() => loadStore());
+  const update = fn => setStore(s => {
+    const n = fn(JSON.parse(JSON.stringify(s)));
+    saveStore(n);
+    return n;
+  });
+
+  // 雲端即時同步：其他人更新後，所有瀏覽者畫面自動刷新（含獨立圖片還原）
+  React.useEffect(() => {
+    if (!FB) return;
+    let active = true;
+    let seq = 0;
+    const apply = data => {
+      const n = sanitizeStore(data);
+      setStore(n);
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(n));
+      } catch (e) {}
+    };
+    __fbApply = apply;
+    const off = fbDoc().onSnapshot(async snap => {
+      if (snap.metadata.hasPendingWrites || __fbPending || !snap.exists) return;
+      const mySeq = ++seq;
+      try {
+        const raw = JSON.parse(snap.data().data || '{}');
+        const resolved = await fbResolveImages(raw);
+        if (!active || mySeq !== seq || __fbPending) return;
+        apply(resolved);
+      } catch (e) {
+        console.warn('[Firebase] 資料格式錯誤', e);
+      }
+    }, e => console.warn('[Firebase] 讀取失敗，使用本機資料', e));
+    return () => {
+      active = false;
+      off();
+      if (__fbApply === apply) __fbApply = null;
+    };
+  }, []);
+
+  // 套用個人資訊並計算完整作品清單
+  applyProfile(store.profile);
+  const works = React.useMemo(() => {
+    const base = BASE_WORKS
+      .filter(w => !store.removed.includes(w.id))
+      .map(w => ({ ...w, ...(store.override[w.id] || {}) }));
+    return [...store.added, ...base].map(w => {
+      const photos = normalizePhotos(w);
+      const cover = photos.find(p => p.id === w.coverId) || photos[0] || null;
+      return {
+        ...w,
+        photos,
+        cover,
+        img: cover ? cover.src : w.img,
+        ratio: cover ? cover.ratio : (w.ratio || 1),
+        desc: w.desc || DEFAULT_DESC
+      };
+    });
+  }, [store]);
+
+  const api = {
+    portrait: store.portrait,
+    setPortrait: async file => {
+      const { src } = await fileToImage(file, 1000);
+      update(s => {
+        s.portrait = src;
+        return s;
+      });
+    },
+    setProfile: pf => update(s => {
+      s.profile = { ...(s.profile || {}), ...pf };
+      return s;
+    }),
+    // 既有介面：拖曳到任一作品縮圖 → 替換「封面照片」
+    replaceImage: async (id, file) => {
+      const { src, ratio } = await fileToImage(file);
+      const cur = works.find(w => w.id === id);
+      const pid = cur && cur.cover ? cur.cover.id : 'p0';
+      update(s => mutateWork(s, id, w => {
+        const p = w.photos.find(x => x.id === pid) || w.photos[0];
+        if (p) {
+          p.src = src;
+          p.ratio = ratio;
+        } else {
+          w.photos.push({
+            id: newPid(),
+            src,
+            ratio,
+            cap: ''
+          });
+        }
+      }));
+    },
+    addWork: async (data, files, coverIdx = 0) => {
+      const arr = (Array.isArray(files) ? files : [files]).filter(Boolean);
+      const photos = [];
+      for (const f of arr) {
+        const { src, ratio } = await fileToImage(f);
+        photos.push({
+          id: newPid(),
+          src,
+          ratio,
+          cap: ''
+        });
+      }
+      const id = 'u' + Date.now();
+      update(s => {
+        const cv = photos[coverIdx] || photos[0];
+        s.added.unshift({
+          id,
+          ...data,
+          photos,
+          coverId: cv ? cv.id : null,
+          custom: true
+        });
+        return s;
+      });
+      return id;
+    },
+    editWork: (id, patch) => update(s => {
+      const a = s.added.find(w => w.id === id);
+      if (a) Object.assign(a, patch);else s.override[id] = {
+        ...(s.override[id] || {}),
+        ...patch
+      };
+      return s;
+    }),
+    // ── 照片：新增 / 替換 / 說明 / 封面 / 排序 / 刪除 ──
+    addPhotos: async (id, files) => {
+      const arr = Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      const out = [];
+      for (const f of arr) {
+        const { src, ratio } = await fileToImage(f);
+        out.push({
+          id: newPid(),
+          src,
+          ratio,
+          cap: ''
+        });
+      }
+      if (out.length) update(s => mutateWork(s, id, w => {
+        w.photos = w.photos.concat(out);
+        if (!w.coverId) w.coverId = w.photos[0].id;
+      }));
+      return out.length;
+    },
+    replacePhoto: async (id, pid, file) => {
+      const { src, ratio } = await fileToImage(file);
+      update(s => mutateWork(s, id, w => {
+        const p = w.photos.find(x => x.id === pid);
+        if (p) {
+          p.src = src;
+          p.ratio = ratio;
+        }
+      }));
+    },
+    setPhotoCaption: (id, pid, cap) => update(s => mutateWork(s, id, w => {
+      const p = w.photos.find(x => x.id === pid);
+      if (p) p.cap = cap;
+    })),
+    setCover: (id, pid) => update(s => mutateWork(s, id, w => {
+      w.coverId = pid;
+    })),
+    removePhoto: (id, pid) => update(s => mutateWork(s, id, w => {
+      if (w.photos.length <= 1) return;
+      w.photos = w.photos.filter(x => x.id !== pid);
+      if (w.coverId === pid) w.coverId = w.photos[0].id;
+    })),
+    movePhoto: (id, pid, dir) => update(s => mutateWork(s, id, w => {
+      const i = w.photos.findIndex(x => x.id === pid);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= w.photos.length) return;
+      const [x] = w.photos.splice(i, 1);
+      w.photos.splice(j, 0, x);
+    })),
+    removeWork: id => update(s => {
+      s.added = s.added.filter(w => w.id !== id);
+      if (!id.startsWith('u')) s.removed.push(id);
+      delete s.override[id];
+      return s;
+    }),
+    reset: () => update(s => ({
+      added: [],
+      override: {},
+      removed: [],
+      portrait: null,
+      profile: s.profile || {}
+    }))
+  };
+  return [works, api];
+}
+
+Object.assign(window, {
+  PROFILE,
+  CATS,
+  catOf,
+  BASE_WORKS,
+  DEFAULT_PROCESS,
+  useWorks,
+  fileToImage
+});
+</script>
+<script>window.__boot=Math.max(window.__boot||0,3);</script>
+<script>
+// ───────── 共用元件 ─────────
+const {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useLayoutEffect,
+  useCallback
+} = React;
+
+// 簡易 hash 路由
+function parseHash() {
+  const h = (location.hash || '#/').slice(1);
+  const [path, q] = h.split('?');
+  const parts = path.split('/').filter(Boolean);
+  const params = Object.fromEntries(new URLSearchParams(q || ''));
+  return {
+    page: parts[0] || 'home',
+    id: parts[1],
+    params
+  };
+}
+function useRoute() {
+  const [r, setR] = useState(parseHash);
+  useEffect(() => {
+    const on = () => setR(parseHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return r;
+}
+const go = h => {
+  location.hash = h;
+};
+
+// 捲動進場
+function Reveal({
+  children,
+  as = 'div',
+  delay = 0,
+  className = '',
+  style,
+  eager = false,
+  ...rest
+}) {
+  const ref = useRef(null);
+  const [inV, setIn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let done = false;
+    const show = () => {
+      if (done) return;
+      done = true;
+      setIn(true);
+      cleanup();
+    };
+    const check = () => {
+      if (done) return;
+      if (document.body.classList.contains('is-loading')) return;
+      if (eager) {
+        show();
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight - 30 && r.bottom > 0) show();
+    };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) check();
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -40px 0px'
+    }) : null;
+    io && io.observe(el);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    const iv = setInterval(check, 200);
+    const stop = setTimeout(() => clearInterval(iv), eager ? 30000 : 8000);
+    function cleanup() {
+      io && io.disconnect();
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+      clearInterval(iv);
+      clearTimeout(stop);
+    }
+    return () => cleanup();
+  }, []);
+  const Tag = as;
+  return React.createElement(Tag, {
+    ref: ref,
+    className: `rv ${inV ? 'in' : ''} ${className}`,
+    style: { ...style, transitionDelay: `${delay}ms` },
+    ...rest
+  }, children);
+}
+
+// 逐行遮罩文字進場
+function LineReveal({
+  lines,
+  className = '',
+  delay = 0,
+  as = 'div',
+  eager = false
+}) {
+  const Tag = as;
+  return React.createElement(Tag, { className: className }, lines.map((l, i) =>
+    React.createElement("span", { className: "lr-mask", key: i },
+      React.createElement(Reveal, {
+        as: "span",
+        className: "lr-line",
+        delay: delay + i * 110,
+        eager: eager
+      }, l)
+    )
+  ));
+}
+
+// 作品輪播（Coverflow）
+function PhotoCarousel({ works, className = '' }) {
+  const pool = useMemo(() => (works || []).filter(w => w && w.img).map(w => ({
+    id: w.id,
+    src: w.img,
+    title: w.title
+  })), [works]);
+  const n = pool.length;
+  const [cur, setCur] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (n < 2 || paused) return;
+    const t = setTimeout(() => setCur(c => c + 1), 3200);
+    return () => clearTimeout(t);
+  }, [cur, n, paused]);
+  const touch = useRef(null);
+  if (!n) return null;
+  const mod = x => (x % n + n) % n;
+  const ci = mod(cur);
+  const half = Math.min(3, Math.floor((n - 1) / 2));
+  const items = [];
+  for (let o = -3; o <= 3; o++) {
+    if (Math.abs(o) > half) continue;
+    const idx = mod(cur + o);
+    items.push({ o, key: cur + o, p: pool[idx] });
+  }
+  const step = d => setCur(c => c + d);
+  return React.createElement("div", {
+    className: `phc ${className}`,
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+    onTouchStart: e => {
+      touch.current = e.touches[0].clientX;
+      setPaused(true);
+    },
+    onTouchEnd: e => {
+      const x0 = touch.current;
+      touch.current = null;
+      setPaused(false);
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    }
+  }, React.createElement("div", { className: "phc-track" },
+    items.map(({ o, key, p }) => {
+      const ab = Math.abs(o);
+      const style = { '--o': o, '--ab': ab, zIndex: 10 - ab };
+      const props = {
+        key,
+        className: `phc-item ${o === 0 ? 'is-on' : ''}`,
+        style,
+        title: p.title,
+        draggable: false
+      };
+      if (o === 0) {
+        props.href = `#/work/${p.id}`;
+        props.onClick = () => sessionStorage.setItem('yb_scroll', window.scrollY);
+      } else {
+        props.href = `#/work/${p.id}`;
+        props.onClick = e => {
+          e.preventDefault();
+          step(o);
+        };
+        props.tabIndex = -1;
+      }
+      return React.createElement("a", props,
+        React.createElement("img", {
+          src: p.src,
+          alt: p.title,
+          draggable: "false",
+          loading: ab > 1 ? 'lazy' : undefined
+        }),
+        o === 0 && React.createElement("span", { className: "phc-view" }, "View work →")
+      );
+    }),
+    n > 1 && React.createElement("button", {
+      className: "phc-arrow phc-prev",
+      "aria-label": "Previous",
+      onClick: () => step(-1)
+    }, "‹"),
+    n > 1 && React.createElement("button", {
+      className: "phc-arrow phc-next",
+      "aria-label": "Next",
+      onClick: () => step(1)
+    }, "›")
+  ), React.createElement("div", { className: "phc-cap" },
+    React.createElement("span", null, String(ci + 1).padStart(2, '0'), " / ", String(n).padStart(2, '0')),
+    React.createElement("a", {
+      href: `#/work/${pool[ci].id}`,
+      onClick: () => sessionStorage.setItem('yb_scroll', window.scrollY)
+    }, React.createElement("b", null, pool[ci].title))
+  ));
+}
+
+// 跑馬燈
+function Marquee({ children, speed = 40, reverse = false, className = '' }) {
+  return React.createElement("div", { className: `mq ${className}` },
+    React.createElement("div", {
+      className: "mq-track",
+      style: {
+        animationDuration: `${speed}s`,
+        animationDirection: reverse ? 'reverse' : 'normal'
+      }
+    },
+      React.createElement("div", { className: "mq-item" }, children),
+      React.createElement("div", { className: "mq-item", "aria-hidden": "true" }, children)
+    )
+  );
+}
+
+// 開場 Loading
+function Loader({ onDone, name, en }) {
+  const [n, setN] = useState(0);
+  const [phase, setPhase] = useState('count');
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf;
+    const tick = t => {
+      const p = Math.min(1, (t - t0) / 1700);
+      const e = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(e * 100));
+      if (p < 1) raf = requestAnimationFrame(tick);else {
+        setTimeout(() => {
+          setPhase('out');
+          setTimeout(() => document.body.classList.remove('is-loading'), 280);
+        }, 250);
+        setTimeout(onDone, 1250);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return React.createElement("div", { className: `loader ${phase}` },
+    React.createElement("div", { className: "loader-inner" },
+      React.createElement("div", { className: "loader-name" },
+        name.split('').map((c, i) => React.createElement("span", {
+          key: i,
+          style: { animationDelay: `${150 + i * 120}ms` }
+        }, c))
+      ),
+      React.createElement("div", { className: "loader-en" }, en, " — Portfolio")
+    ),
+    React.createElement("div", { className: "loader-bar" },
+      React.createElement("i", { style: { transform: `scaleX(${n / 100})` } })
+    ),
+    React.createElement("div", { className: "loader-num" }, String(n).padStart(3, '0')),
+    React.createElement("div", { className: "loader-meta" }, "Graphic & Brand Design — Taipei")
+  );
+}
+
+function DropImage({ src, alt, className = '', style }) {
+  return React.createElement("div", { className: `dimg ${className}`, style: style },
+    src ? React.createElement("img", { src: src, alt: alt, loading: "lazy", draggable: "false" }) : null
+  );
+}
+
+// 瀑布流 + 篩選流動動畫
+function Masonry({ items, isVisible, cols, gap = 24, captionH = 64, fixedRatio = 0, renderItem }) {
+  const ref = useRef(null);
+  const [w, setW] = useState(0);
+  const [ready, setReady] = useState(false);
+  const last = useRef({});
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (w && !ready) requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
+  }, [w]);
+  const colW = w ? (w - gap * (cols - 1)) / cols : 0;
+  const heights = new Array(cols).fill(0);
+  const pos = {};
+  let vi = 0;
+  items.forEach(it => {
+    if (!isVisible(it)) return;
+    const c = heights.indexOf(Math.min(...heights));
+    const h = colW * (fixedRatio || it.ratio) + captionH;
+    pos[it.id] = { x: c * (colW + gap), y: heights[c], h, i: vi++ };
+    heights[c] += h + gap * 1.6;
+  });
+  items.forEach(it => {
+    if (pos[it.id]) last.current[it.id] = pos[it.id];
+  });
+  const H = Math.max(0, ...heights);
+  return React.createElement("div", {
+    ref: ref,
+    className: `masonry ${ready ? 'ready' : ''}`,
+    style: { height: H }
+  }, w > 0 && items.map(it => {
+    const p = pos[it.id] || last.current[it.id] || { x: 0, y: 0, h: 0, i: 0 };
+    const vis = !!pos[it.id];
+    return React.createElement("div", {
+      key: it.id,
+      className: `m-item ${vis ? '' : 'hide'}`,
+      style: {
+        width: colW,
+        transform: `translate3d(${p.x}px, ${p.y}px, 0) scale(${vis ? 1 : 0.94})`,
+        transitionDelay: vis ? `${Math.min(p.i, 12) * 35}ms` : '0ms'
+      }
+    }, renderItem(it, p.i, colW));
+  }));
+}
+
+function useCols(map) {
+  const get = () => {
+    const w = window.innerWidth;
+    return w < 640 ? map[0] : w < 1024 ? map[1] : map[2];
+  };
+  const [c, setC] = useState(get);
+  useEffect(() => {
+    const on = () => setC(get());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [map.join()]);
+  useEffect(() => setC(get()), [map.join()]);
+  return c;
+}
+
+function useScrollY() {
+  const [y, setY] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setY(window.scrollY));
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  return y;
+}
+
+// 導覽列
+function Nav({ route, dir }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [route.page, route.id]);
+  const links = [['works', 'Works', '作品'], ['contact', 'Contact', '聯絡'], ['admin', 'Upload', '上傳管理']];
+  return React.createElement(React.Fragment, null,
+    React.createElement("header", { className: "nav" },
+      React.createElement("a", { className: "nav-logo", href: "#/" },
+        React.createElement("span", { className: "nav-mark" }, React.createElement(TulipMark, null)),
+        React.createElement("b", { style: { fontSize: '20px' } }, "My Curated Portfolio"),
+        React.createElement("span", { style: { fontSize: '12px' } }, PROFILE.en)
+      ),
+      React.createElement("nav", { className: "nav-links" },
+        links.map(([k, en, zh]) => React.createElement("a", {
+          key: k,
+          href: `#/${k}`,
+          className: route.page === k || k === 'works' && route.page === 'work' ? 'on' : ''
+        },
+          React.createElement("span", { className: "nl-en" }, en),
+          React.createElement("span", { className: "nl-zh" }, zh)
+        ))
+      ),
+      React.createElement("button", {
+        className: `nav-burger ${open ? 'x' : ''}`,
+        onClick: () => setOpen(!open),
+        "aria-label": "選單"
+      }, React.createElement("i", null), React.createElement("i", null))
+    ),
+    React.createElement("div", { className: `mnav ${open ? 'open' : ''}` },
+      React.createElement("a", { href: "#/", style: { transitionDelay: '60ms' } }, "Home", React.createElement("small", null, "首頁")),
+      links.map(([k, en, zh], i) => React.createElement("a", {
+        key: k,
+        href: `#/${k}`,
+        style: { transitionDelay: `${120 + i * 60}ms` }
+      }, en, React.createElement("small", null, zh))),
+      React.createElement("div", { className: "mnav-foot" }, PROFILE.email)
+    )
+  );
+}
+
+function Footer({ dir }) {
+  return React.createElement("footer", { className: "foot" },
+    React.createElement("div", { className: "foot-grid" },
+      React.createElement("div", null,
+        React.createElement("div", { className: "lbl" }, "Contact"),
+        React.createElement("a", { className: "foot-mail", href: "#/contact" }, PROFILE.email)
+      ),
+      React.createElement("div", null),
+      React.createElement("div", { className: "foot-r" },
+        React.createElement("button", {
+          className: "totop",
+          onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' })
+        }, "Back to top ↑"),
+        React.createElement("div", { className: "foot-c" }, "© 2026 ", PROFILE.en, ". All rights reserved.")
+      )
+    )
+  );
+}
+
+// ── 手繪風圖示 ──
+const ICO = {
+  star: React.createElement("path", { d: "M8 2.6l1.65 3.4 3.75.55-2.72 2.63.65 3.72L8 11.14l-3.33 1.76.65-3.72L2.6 6.55l3.75-.55z" }),
+  left: React.createElement(React.Fragment, null, React.createElement("path", { d: "M10.5 3.2L5.4 8l5.1 4.8" }), React.createElement("path", { d: "M3 8h7.2" })),
+  right: React.createElement(React.Fragment, null, React.createElement("path", { d: "M5.5 3.2L10.6 8l-5.1 4.8" }), React.createElement("path", { d: "M13 8H5.8" })),
+  swap: React.createElement(React.Fragment, null, React.createElement("path", { d: "M2.6 5.6h8.2M8.6 3.2l2.4 2.4-2.4 2.4" }), React.createElement("path", { d: "M13.4 10.4H5.2M7.2 8l-2.4 2.4 2.4 2.4" })),
+  trash: React.createElement(React.Fragment, null, React.createElement("path", { d: "M3.4 4.4h9.2M6.2 4.4V2.8h3.6v1.6" }), React.createElement("path", { d: "M4.4 4.4l.6 8.4h6l.6-8.4" }), React.createElement("path", { d: "M6.6 6.8v4M9.4 6.8v4" })),
+  plus: React.createElement(React.Fragment, null, React.createElement("path", { d: "M8 3.2v9.6M3.2 8h9.6" })),
+  mail: React.createElement(React.Fragment, null, React.createElement("path", { d: "M2.2 4.2h11.6v7.6H2.2z" }), React.createElement("path", { d: "M2.2 4.6L8 9l5.8-4.4" })),
+  ig: React.createElement(React.Fragment, null, React.createElement("rect", { x: "2.4", y: "2.4", width: "11.2", height: "11.2", rx: "3.2" }), React.createElement("circle", { cx: "8", cy: "8", r: "2.7" }), React.createElement("circle", { cx: "11.4", cy: "4.6", r: ".7", fill: "currentColor", stroke: "none" })),
+  phone: React.createElement("path", { d: "M4.2 2.6h2.1l1.1 2.6-1.4 1.1a7.4 7.4 0 003.7 3.7l1.1-1.4 2.6 1.1v2.1c0 .8-.7 1.4-1.5 1.3C6.9 12.6 3.4 9.1 2.9 4.1c-.1-.8.5-1.5 1.3-1.5z" }),
+  up: React.createElement(React.Fragment, null, React.createElement("path", { d: "M8 13V3.4" }), React.createElement("path", { d: "M4.2 7.2L8 3.4l3.8 3.8" })),
+  close: React.createElement(React.Fragment, null, React.createElement("path", { d: "M4 4l8 8M12 4l-8 8" }))
+};
+
+function Ico({ n, size = 12, className = '' }) {
+  return React.createElement("svg", {
+    className: `ico ${className}`,
+    width: size,
+    height: size,
+    viewBox: "0 0 16 16",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.25",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    filter: "url(#chalky)",
+    "aria-hidden": "true",
+    focusable: "false"
+  }, ICO[n] || null);
+}
+
+// 隱藏的 SVG 濾鏡定義：手繪 / 粉筆粗糙邊緣
+function ChalkDefs() {
+  return React.createElement("svg", {
+    width: "0",
+    height: "0",
+    style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' },
+    "aria-hidden": "true"
+  }, React.createElement("defs", null,
+    React.createElement("filter", { id: "chalky", x: "-10%", y: "-10%", width: "120%", height: "120%" },
+      React.createElement("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: "2", seed: "3", result: "n" }),
+      React.createElement("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: "0.7", xChannelSelector: "R", yChannelSelector: "G" })
+    ),
+    React.createElement("filter", { id: "chalk", x: "-16%", y: "-16%", width: "132%", height: "132%" },
+      React.createElement("feTurbulence", { type: "fractalNoise", baseFrequency: "0.5", numOctaves: "3", seed: "9", result: "n" }),
+      React.createElement("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: "7", xChannelSelector: "R", yChannelSelector: "G" })
+    ),
+    React.createElement("filter", { id: "chalkFine", x: "-16%", y: "-16%", width: "132%", height: "132%" },
+      React.createElement("feTurbulence", { type: "fractalNoise", baseFrequency: "1.1", numOctaves: "3", seed: "5", result: "n" }),
+      React.createElement("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: "3", xChannelSelector: "R", yChannelSelector: "G" })
+    )
+  ));
+}
+
+// 首頁背景植物：鬱金香花叢
+function Botanical() {
+  return React.createElement("div", { className: "bot", "aria-hidden": "true" },
+    React.createElement("svg", { className: "bot-l", viewBox: "0 0 460 300", preserveAspectRatio: "xMinYMax meet" },
+      React.createElement("g", { filter: "url(#chalk)" },
+        React.createElement("path", { d: "M64 196c1-26 13-45 30-47 9-1 16 7 21 18 5-11 12-19 22-18 17 2 28 21 29 47 0 15-25 20-51 20s-51-5-51-20z", style: { fill: 'var(--red)' }, opacity: ".92" }),
+        React.createElement("path", { d: "M116 216c-2 30-5 55-8 84", fill: "none", stroke: "var(--olive)", strokeWidth: "5.5", strokeLinecap: "round" }),
+        React.createElement("path", { d: "M112 246c-22-3-39-19-45-42 22 7 39 21 45 42z", style: { fill: 'var(--olive)' }, opacity: ".85" }),
+        React.createElement("path", { d: "M114 272c22-5 38-22 42-45-22 8-38 24-42 45z", style: { fill: 'var(--olive)' }, opacity: ".78" }),
+        React.createElement("path", { d: "M196 236c6-16 18-24 29-21 10 3 14 15 12 29-2 12-13 19-24 17-11-2-19-13-17-25z", style: { fill: 'var(--red)' }, opacity: ".8" }),
+        React.createElement("path", { d: "M212 262c-1 14-2 26-3 38", fill: "none", stroke: "var(--olive)", strokeWidth: "4", strokeLinecap: "round" }),
+        React.createElement("path", { d: "M30 300c8-44 20-80 40-108", fill: "none", stroke: "var(--olive)", strokeWidth: "4.5", strokeLinecap: "round", opacity: ".8" }),
+        React.createElement("path", { d: "M56 300c2-38 12-72 30-96", fill: "none", stroke: "var(--olive-soft)", strokeWidth: "3.2", strokeLinecap: "round", opacity: ".75" }),
+        React.createElement("path", { d: "M158 300c-4-34-2-62 8-86", fill: "none", stroke: "var(--olive)", strokeWidth: "3.4", strokeLinecap: "round", opacity: ".7" }),
+        React.createElement("path", { d: "M240 300c6-30 16-54 30-70", fill: "none", stroke: "var(--olive-soft)", strokeWidth: "3", strokeLinecap: "round", opacity: ".65" })
+      )
+    ),
+    React.createElement("svg", { className: "bot-r", viewBox: "0 0 420 300", preserveAspectRatio: "xMaxYMax meet" },
+      React.createElement("g", { filter: "url(#chalk)" },
+        React.createElement("path", { d: "M250 232c1-21 11-37 25-38 8-1 13 6 18 15 4-9 10-16 18-15 14 1 23 17 24 38 0 12-21 17-42 17s-43-5-43-17z", style: { fill: 'var(--red)' }, opacity: ".85" }),
+        React.createElement("path", { d: "M293 248c-2 22-4 40-6 58", fill: "none", stroke: "var(--olive)", strokeWidth: "4.6", strokeLinecap: "round" }),
+        React.createElement("path", { d: "M289 270c-18-3-31-16-36-35 18 6 31 17 36 35z", style: { fill: 'var(--olive)' }, opacity: ".8" }),
+        React.createElement("path", { d: "M291 288c17-5 29-18 32-36-17 7-29 19-32 36z", style: { fill: 'var(--olive)' }, opacity: ".72" }),
+        React.createElement("path", { d: "M356 268c5-13 15-20 24-17 8 3 11 13 9 24-2 10-11 15-19 14-9-2-16-11-14-21z", style: { fill: 'var(--red)' }, opacity: ".7" }),
+        React.createElement("path", { d: "M370 288c-1 8-1 10-2 14", fill: "none", stroke: "var(--olive)", strokeWidth: "3.4", strokeLinecap: "round" }),
+        React.createElement("path", { d: "M214 300c6-32 16-58 32-78", fill: "none", stroke: "var(--olive-soft)", strokeWidth: "3.2", strokeLinecap: "round", opacity: ".6" }),
+        React.createElement("path", { d: "M330 300c-2-28 0-50 8-68", fill: "none", stroke: "var(--olive)", strokeWidth: "3", strokeLinecap: "round", opacity: ".55" })
+      )
+    )
+  );
+}
+
+// 小花枝裝飾
+function Sprig({ className = '' }) {
+  return React.createElement("svg", { className: className, viewBox: "0 0 64 16", fill: "none", "aria-hidden": "true" },
+    React.createElement("path", { d: "M2 8h34", stroke: "currentColor", strokeWidth: "1", strokeLinecap: "round" }),
+    React.createElement("path", { d: "M20 8c-3-4-7-5-10-4 2 3 6 5 10 4z", fill: "currentColor", opacity: ".22" }),
+    React.createElement("path", { d: "M28 8c3-4 7-5 10-4-2 3-6 5-10 4z", fill: "currentColor", opacity: ".22" }),
+    React.createElement("circle", { cx: "53", cy: "7.5", r: "2.7", fill: "var(--red)" }),
+    React.createElement("path", { d: "M53 10.6v4.4", stroke: "var(--olive)", strokeWidth: "1.2", strokeLinecap: "round" })
+  );
+}
+
+// 標誌小花（導覽列）
+function TulipMark({ className = '' }) {
+  return React.createElement("svg", { viewBox: "0 0 40 40", fill: "none", "aria-hidden": "true", className: className },
+    React.createElement("defs", null,
+      React.createElement("linearGradient", { id: "tmPetal", x1: "0", y1: "0", x2: "1", y2: "1" },
+        React.createElement("stop", { offset: "0", stopColor: "#C4695D" }),
+        React.createElement("stop", { offset: ".55", stopColor: "#A6483F" }),
+        React.createElement("stop", { offset: "1", stopColor: "#8A3A33" })
+      ),
+      React.createElement("radialGradient", { id: "tmGlow", cx: ".34", cy: ".3", r: ".5" },
+        React.createElement("stop", { offset: "0", stopColor: "#fff", stopOpacity: ".28" }),
+        React.createElement("stop", { offset: "1", stopColor: "#fff", stopOpacity: "0" })
+      ),
+      React.createElement("linearGradient", { id: "tmLeaf", x1: "0", y1: "1", x2: "0", y2: "0" },
+        React.createElement("stop", { offset: "0", stopColor: "#3F4F38" }),
+        React.createElement("stop", { offset: "1", stopColor: "#5E6D4F" })
+      )
+    ),
+    React.createElement("g", { filter: "url(#chalkFine)" },
+      React.createElement("path", { d: "M19.4 39.6C16.8 33.4 12 28.6 5.2 25.8c6.4.6 11.6 4.4 14.8 10.6z", fill: "url(#tmLeaf)" }),
+      React.createElement("path", { d: "M20.2 39.6c1.4-7.2 6-12.8 13.4-16.4-4.6 4-7.8 9.2-9.6 15.8z", fill: "url(#tmLeaf)", opacity: ".9" }),
+      React.createElement("path", { d: "M20.4 22.8c-.4 5.6-.6 11.2-.8 16.8", stroke: "#3F4F38", strokeWidth: "1.6", strokeLinecap: "round" }),
+      React.createElement("path", { d: "M10.6 7.4c1.9-2.2 4.6-2 6.2.6 1.5-2.6 5.6-2.6 7.1 0 1.6-2.6 4.3-2.8 6.2-.6 1.7 3.2 1.9 8.4-.1 11.9-1.9 3.3-5.2 4.9-9.7 4.9s-7.8-1.6-9.7-4.9c-2-3.5-1.8-8.7 0-11.9z", fill: "url(#tmPetal)" }),
+      React.createElement("path", { d: "M10.6 7.4c1.9-2.2 4.6-2 6.2.6 1.5-2.6 5.6-2.6 7.1 0 1.6-2.6 4.3-2.8 6.2-.6 1.7 3.2 1.9 8.4-.1 11.9-1.9 3.3-5.2 4.9-9.7 4.9s-7.8-1.6-9.7-4.9c-2-3.5-1.8-8.7 0-11.9z", fill: "url(#tmGlow)" }),
+      React.createElement("path", { d: "M16.8 8.6c-.6 3.4 0 7.6 2 11.4M23.9 8.6c.5 3.2 0 6.6-1.4 9.6", stroke: "#7E332D", strokeWidth: ".7", strokeLinecap: "round", opacity: ".55" }),
+      React.createElement("circle", { cx: "12.6", cy: "10.4", r: ".55", fill: "#fff", opacity: ".5" }),
+      React.createElement("circle", { cx: "14.2", cy: "8.6", r: ".35", fill: "#fff", opacity: ".45" }),
+      React.createElement("circle", { cx: "27.4", cy: "31.2", r: ".3", fill: "#fff", opacity: ".5" })
+    )
+  );
+}
+
+Object.assign(window, {
+  Ico,
+  ChalkDefs,
+  Botanical,
+  Sprig,
+  TulipMark,
+  useRoute,
+  go,
+  Reveal,
+  LineReveal,
+  Marquee,
+  Loader,
+  DropImage,
+  Masonry,
+  useCols,
+  useScrollY,
+  Nav,
+  Footer
+});
+</script>
+<script>window.__boot=Math.max(window.__boot||0,4);</script>
+<script>
+// ───────── 頁面 ─────────
+const pad = n => String(n).padStart(2, '0');
+
+function WorkCard({ w, i, api, dir }) {
+  const c = catOf(w.cat);
+  return React.createElement("a", {
+    className: "card",
+    href: `#/work/${w.id}`,
+    onClick: () => sessionStorage.setItem('yb_scroll', window.scrollY)
+  },
+    React.createElement(DropImage, { src: w.img, alt: w.title, style: { aspectRatio: '4 / 3' } }),
+    React.createElement("div", { className: "card-cap" },
+      React.createElement("div", { className: "card-t" },
+        React.createElement("span", { className: "card-no" }, dir === 'tategaki' ? `No.${pad(i + 1)}` : pad(i + 1)),
+        React.createElement("h3", null, w.title)
+      ),
+      React.createElement("div", { className: "card-m" },
+        React.createElement("span", null, c.en),
+        React.createElement("span", null, w.year)
+      )
+    )
+  );
+}
+
+// ── 首頁：A 雜誌編輯 ──
+function HomeEditorial({ works, api, scrollY }) {
+  const feat = works.filter(w => w.featured).slice(0, 4);
+  const hero = feat[0] || works[0] || null;
+  if (!hero) return React.createElement("div", {
+    className: "home ed",
+    style: { padding: '120px var(--pad)', textAlign: 'center' }
+  },
+    React.createElement("p", { style: { marginBottom: 24 } }, "目前沒有可顯示的作品 — 瀏覽器儲存的舊資料可能不相容。"),
+    React.createElement("button", { className: "btn-fill", onClick: () => api.reset() }, "還原預設作品 ", React.createElement("span", null, "→"))
+  );
+  const enParts = String(PROFILE.en || '').trim().split(/\s+/);
+  const enLines = enParts.length > 1 ? [enParts[0], enParts.slice(1).join(' ') + '.'] : [PROFILE.en + '.'];
+  const ig = (PROFILE.socials.find(s => /instagram/i.test(s[0])) || ['', ''])[1];
+  return React.createElement("div", { className: "home ed" },
+    React.createElement("section", { className: "ed-hero", style: { fontSize: '18px' } },
+      React.createElement("div", { className: "ed-meta" },
+        React.createElement(Reveal, { className: "lbl", eager: true }),
+        React.createElement(Reveal, { eager: true, delay: 100, className: "ed-role", style: { fontSize: '18px' } },
+          "個人設計作品集", React.createElement("br", null), React.createElement("em", null, "Design Portfolio")
+        )
+      ),
+      React.createElement("h1", { className: "ed-name" },
+        React.createElement(LineReveal, { lines: [PROFILE.zh], className: "ed-zh", delay: 200, eager: true }),
+        React.createElement(LineReveal, { lines: enLines, className: "ed-en", delay: 380, eager: true })
+      ),
+      React.createElement("div", { className: "ed-img", style: { transform: `translateY(${scrollY * -0.08}px)` } },
+        React.createElement(Reveal, { className: "ed-img-in", eager: true },
+          React.createElement(DropImage, { src: hero.img, alt: hero.title })
+        ),
+        React.createElement("div", { className: "ed-img-cap" }, "Fig. 01 — ", hero.title)
+      ),
+      React.createElement(Reveal, { className: "ed-lead", eager: true, delay: 500 },
+        React.createElement("p", null, PROFILE.tagline.join('')),
+        React.createElement("p", { className: "ed-lead-en" }, "I design identities, books and campaigns with restraint — where white space carries as much meaning as the mark itself.")
+      )
+    ),
+    React.createElement("section", { className: "ed-contact", id: "about" },
+      React.createElement("div", { className: "ed-contact-inner" },
+        React.createElement(Reveal, { className: "ed-portrait-wrap" },
+          React.createElement("div", { className: "ed-portrait" },
+            React.createElement("div", { className: "dimg" },
+              api.portrait ? React.createElement("img", { src: api.portrait, alt: PROFILE.zh, draggable: "false" })
+                : React.createElement("div", { className: "ph" }, React.createElement("span", null, "Portrait"))
+            )
+          ),
+          React.createElement("span", { className: "ed-portrait-cap" }, "Portrait — ", React.createElement("b", null, PROFILE.en))
+        ),
+        React.createElement("div", { className: "ed-contact-body" },
+          React.createElement(Reveal, { delay: 60 },
+            React.createElement("div", { className: "lbl" }, "About / Contact"),
+            React.createElement("h2", { className: "ed-contact-name", style: { fontSize: '50px', fontWeight: 700, fontStyle: 'normal' } }, PROFILE.zh),
+            React.createElement("p", { className: "ed-contact-en" }, PROFILE.en),
+            React.createElement("p", { className: "ed-contact-role" }, PROFILE.role, React.createElement("i", null, "·"), PROFILE.roleEn, React.createElement("i", null, "·"), PROFILE.city)
+          ),
+          React.createElement(Reveal, { delay: 140 },
+            React.createElement("div", { className: "ed-contact-list" },
+              React.createElement("a", { href: `mailto:${PROFILE.email}` },
+                React.createElement("span", { className: "ci" }, React.createElement(Ico, { n: "mail", size: 14 })),
+                React.createElement("span", { className: "ci-b" }, React.createElement("span", { className: "lbl" }, "Email"), React.createElement("b", null, PROFILE.email))
+              ),
+              ig ? React.createElement("a", { href: `https://instagram.com/${String(ig).replace('@', '')}`, target: "_blank", rel: "noopener noreferrer" },
+                React.createElement("span", { className: "ci" }, React.createElement(Ico, { n: "ig", size: 14 })),
+                React.createElement("span", { className: "ci-b" }, React.createElement("span", { className: "lbl" }, "Instagram"), React.createElement("b", null, ig))
+              ) : null,
+              React.createElement("a", { href: `tel:${String(PROFILE.phone).replace(/[^+\d]/g, '')}` },
+                React.createElement("span", { className: "ci" }, React.createElement(Ico, { n: "phone", size: 14 })),
+                React.createElement("span", { className: "ci-b" }, React.createElement("span", { className: "lbl" }, "Mobile"), React.createElement("b", null, PROFILE.phone))
+              )
+            )
+          ),
+          React.createElement(Reveal, { delay: 200, className: "ed-contact-sig" },
+            React.createElement(Sprig, null),
+            React.createElement("span", null, PROFILE.taglineEn),
+            React.createElement("a", { className: "more", href: "#/contact", style: { marginLeft: 'auto' } }, "Contact me →")
+          )
+        )
+      )
+    ),
+    React.createElement(PhotoCarousel, { works: works, className: "big-mq" }),
+    React.createElement("section", { className: "ed-feat" },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Selected Works"),
+        React.createElement("h2", null, "精選作品"),
+        React.createElement("a", { className: "more", href: "#/works" }, "View all works →")
+      ),
+      feat.map((w, i) => React.createElement(Reveal, { key: w.id, className: `ed-row ${i % 2 ? 'r' : ''}` },
+        React.createElement("a", { href: `#/work/${w.id}`, className: "ed-row-img" },
+          React.createElement(DropImage, { src: w.img, alt: w.title })
+        ),
+        React.createElement("div", { className: "ed-row-txt" },
+          React.createElement("span", { className: "ed-row-no" }, pad(i + 1)),
+          React.createElement("span", { className: "lbl" }, catOf(w.cat).zh, " / ", w.year),
+          React.createElement("h3", null, React.createElement("a", { href: `#/work/${w.id}` }, w.title)),
+          React.createElement("p", { className: "ital" }, w.en)
+        )
+      ))
+    ),
+    React.createElement(Botanical, null)
+  );
+}
+
+// ── 作品列表 ──
+function WorksPage({ works, api, route, dir, colsSetting }) {
+  const cat = route.params.cat || 'all';
+  const cols = useCols([2, 2, colsSetting]);
+  useEffect(() => {
+    const y = sessionStorage.getItem('yb_scroll');
+    if (y) {
+      sessionStorage.removeItem('yb_scroll');
+      setTimeout(() => window.scrollTo(0, +y), 60);
+    }
+  }, []);
+  const counts = useMemo(() => Object.fromEntries(CATS.map(c => [c.key, c.key === 'all' ? works.length : works.filter(w => w.cat === c.key).length])), [works]);
+  return React.createElement("div", { className: `works-pg ${dir}` },
+    React.createElement("section", { className: "pg-head" },
+      React.createElement(LineReveal, { lines: ['Works'], className: "pg-title" }),
+      React.createElement(Reveal, { className: "pg-sub", delay: 150 }, "作品一覽 — ", pad(counts[cat]), " projects")
+    ),
+    React.createElement("div", { className: "filter" },
+      CATS.map(c => React.createElement("button", {
+        key: c.key,
+        className: cat === c.key ? 'on' : '',
+        onClick: () => go(c.key === 'all' ? '#/works' : `#/works?cat=${c.key}`)
+      }, React.createElement("span", { className: "f-zh" }, c.zh), React.createElement("sup", null, counts[c.key])))
+    ),
+    React.createElement(Masonry, {
+      items: works,
+      cols: cols,
+      gap: cols > 2 ? 28 : 14,
+      captionH: cols > 2 ? 70 : 76,
+      fixedRatio: 0.75,
+      isVisible: w => cat === 'all' || w.cat === cat,
+      renderItem: w => React.createElement(WorkCard, { w: w, i: works.indexOf(w), api: api, dir: dir })
+    }),
+    React.createElement("p", { className: "hint" }, "提示：作品照片的新增、更換與說明編輯，請至 ", React.createElement("a", { href: "#/admin" }, "上傳管理"), "。")
+  );
+}
+
+// ── 作品詳細 ──
+function WorkDetail({ works, api, route }) {
+  const i = works.findIndex(w => w.id === route.id);
+  const w = works[i];
+  if (!w) return React.createElement("div", { className: "empty" },
+    React.createElement("p", null, "找不到這件作品。"),
+    React.createElement("a", { className: "more", href: "#/works" }, "← 回作品列表")
+  );
+  const next = works[(i + 1) % works.length];
+  const prev = works[(i - 1 + works.length) % works.length];
+  const c = catOf(w.cat);
+  const process = w.process || DEFAULT_PROCESS;
+  const gallery = works.filter(x => x.id !== w.id && x.cat === w.cat).slice(0, 2);
+  const photos = w.photos || [];
+  const others = photos.filter(p => !w.cover || p.id !== w.cover.id);
+  return React.createElement("article", { className: "detail", key: w.id },
+    React.createElement("header", { className: "d-head" },
+      React.createElement(Reveal, { className: "d-crumb" },
+        React.createElement("a", { href: "#/works" }, "Works"), " / ",
+        React.createElement("a", { href: `#/works?cat=${c.key}` }, c.zh)
+      ),
+      React.createElement(LineReveal, { lines: [w.title], className: "d-title", as: "h1" }),
+      React.createElement(Reveal, { className: "d-en ital", delay: 150 }, w.en)
+    ),
+    React.createElement(Reveal, { className: "d-hero" }, React.createElement(DropImage, { src: w.img, alt: w.title })),
+    w.cover && w.cover.cap && React.createElement(Reveal, { className: "d-hero-cap" },
+      React.createElement("i", null, "Fig. 01"),
+      React.createElement("span", null, w.cover.cap)
+    ),
+    React.createElement("section", { className: "d-info" },
+      React.createElement("dl", { className: "d-meta" },
+        [['Client', '客戶', w.client || '—'], ['Year', '年份', w.year], ['Category', '類別', c.zh], ['Role', '負責', w.role || '視覺設計、排版']].map(([en, zh, v], k) =>
+          React.createElement(Reveal, { key: en, delay: k * 60, className: "d-meta-r" },
+            React.createElement("dt", null, en, React.createElement("small", null, zh)),
+            React.createElement("dd", null, v)
+          )
+        )
+      ),
+      React.createElement(Reveal, { className: "d-desc", delay: 120 },
+        React.createElement("p", { className: "d-desc-lead" }, w.desc)
+      )
+    ),
+    others.length > 0 && React.createElement("section", { className: "d-photos" },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Gallery"),
+        React.createElement("h2", null, "其他作品照片"),
+        React.createElement("span", { className: "lbl", style: { marginLeft: 'auto' } }, pad(others.length), " more images")
+      ),
+      React.createElement("div", { className: "d-photo-grid" },
+        others.map((p, k) => React.createElement(Reveal, {
+          key: p.id,
+          className: `d-photo ${(p.ratio || 1) > 1.25 ? 'd-photo-wide' : ''}`,
+          delay: k * 40
+        },
+          React.createElement("div", { className: "d-photo-img" },
+            React.createElement("img", { src: p.src, alt: p.cap || w.title, loading: "lazy" })
+          ),
+          React.createElement("div", { className: "d-photo-cap" },
+            React.createElement("span", { className: "d-photo-no" }, pad(k + 2)),
+            p.cap ? React.createElement("p", null, p.cap) : React.createElement("p", { className: "empty" }, "（尚無照片說明）")
+          )
+        ))
+      )
+    ),
+    React.createElement("section", { className: "d-process" },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Process"),
+        React.createElement("h2", null, "設計流程")
+      ),
+      React.createElement("div", { className: "d-steps" },
+        process.map(([zh, en, t], k) => React.createElement(Reveal, { key: k, delay: k * 120, className: "d-step" },
+          React.createElement("span", { className: "d-step-no" }, pad(k + 1)),
+          React.createElement("h3", null, zh, React.createElement("em", null, en)),
+          React.createElement("p", null, t)
+        ))
+      )
+    ),
+    gallery.length > 0 && React.createElement("section", { className: "d-gal" },
+      gallery.map(g => React.createElement(Reveal, { key: g.id, className: "d-gal-i" },
+        React.createElement(DropImage, { src: g.img, alt: "" })
+      ))
+    ),
+    React.createElement("nav", { className: "d-next" },
+      React.createElement("a", { href: `#/work/${prev.id}`, className: "d-pn" },
+        React.createElement("span", { className: "lbl" }, "← Prev"),
+        React.createElement("b", null, prev.title)
+      ),
+      React.createElement("a", { href: `#/work/${next.id}`, className: "d-nx" },
+        React.createElement("span", { className: "lbl" }, "Next project →"),
+        React.createElement("b", null, next.title),
+        React.createElement("div", { className: "d-nx-img" }, React.createElement("img", { src: next.img, alt: "" }))
+      )
+    )
+  );
+}
+
+// ── 聯絡 ──
+function ContactPage() {
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  return React.createElement("div", { className: "contact" },
+    React.createElement("section", { className: "pg-head" },
+      React.createElement(LineReveal, { lines: ['Let’s', 'talk.'], className: "pg-title" }),
+      React.createElement(Reveal, { className: "pg-sub", delay: 200 }, "歡迎來信洽談職缺、合作與任何想法。")
+    ),
+    React.createElement("div", { className: "ct-grid" },
+      React.createElement("div", { className: "ct-l" },
+        React.createElement(Reveal, { className: "ct-item" },
+          React.createElement("span", { className: "lbl" }, "E-mail"),
+          React.createElement("button", {
+            className: "ct-mail",
+            onClick: () => {
+              try {
+                const p = navigator.clipboard && navigator.clipboard.writeText(PROFILE.email);
+                p && p.catch && p.catch(function () {});
+              } catch (err) {}
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1600);
+            }
+          }, PROFILE.email, React.createElement("small", null, copied ? '已複製 ✓' : '點擊複製'))
+        ),
+        React.createElement(Reveal, { className: "ct-item", delay: 80 },
+          React.createElement("span", { className: "lbl" }, "Phone"),
+          React.createElement("p", null, PROFILE.phone)
+        ),
+        React.createElement(Reveal, { className: "ct-item", delay: 160 },
+          React.createElement("span", { className: "lbl" }, "Based in"),
+          React.createElement("p", null, PROFILE.city)
+        )
+      ),
+      React.createElement(Reveal, {
+        as: "form",
+        className: "ct-form",
+        delay: 150,
+        onSubmit: e => {
+          e.preventDefault();
+          setSent(true);
+        }
+      }, sent ? React.createElement("div", { className: "ct-sent" },
+        React.createElement("h3", null, "謝謝你的來信。"),
+        React.createElement("p", null, "我會在 2 個工作天內回覆。"),
+        React.createElement("button", { type: "button", className: "btn-line", onClick: () => setSent(false) }, "再寫一封")
+      ) : React.createElement(React.Fragment, null,
+        React.createElement("label", { className: "fld" }, React.createElement("input", { required: true, placeholder: " " }), React.createElement("span", null, "姓名 Name")),
+        React.createElement("label", { className: "fld" }, React.createElement("input", { required: true, type: "email", placeholder: " " }), React.createElement("span", null, "信箱 E-mail")),
+        React.createElement("label", { className: "fld" }, React.createElement("input", { placeholder: " " }), React.createElement("span", null, "公司 / 職缺 Company")),
+        React.createElement("label", { className: "fld" }, React.createElement("textarea", { rows: "4", required: true, placeholder: " " }), React.createElement("span", null, "訊息 Message")),
+        React.createElement("button", { className: "btn-fill", type: "submit" }, "送出訊息 ", React.createElement("span", null, "→"))
+      ))
+    )
+  );
+}
+
+// ── 上傳管理密碼閘門（密碼寫死於 ADMIN_PASS） ──
+const ADMIN_PASS = '911105';
+function AdminGate({ works, api }) {
+  const [ok, setOk] = useState(() => sessionStorage.getItem('yb_admin_ok') === '1');
+  const [val, setVal] = useState('');
+  const [err, setErr] = useState('');
+  if (ok) return React.createElement(AdminPage, { works: works, api: api });
+  const submit = e => {
+    e.preventDefault();
+    if (val === ADMIN_PASS) {
+      sessionStorage.setItem('yb_admin_ok', '1');
+      setOk(true);
+    } else {
+      setErr('密碼錯誤，請再試一次');
+      setVal('');
+    }
+  };
+  return React.createElement("div", { className: "gate" },
+    React.createElement("form", { className: "gate-in", onSubmit: submit },
+      React.createElement("span", { className: "lbl" }, "Private Area"),
+      React.createElement("h2", null, "上傳管理"),
+      React.createElement("p", null, "此區域僅供管理者使用，請輸入密碼以繼續。"),
+      React.createElement("label", { className: "fld" },
+        React.createElement("input", {
+          type: "password",
+          autoFocus: true,
+          autoComplete: "current-password",
+          value: val,
+          onChange: e => {
+            setVal(e.target.value);
+            setErr('');
+          },
+          placeholder: " "
+        }),
+        React.createElement("span", null, "密碼 Password")
+      ),
+      React.createElement("button", { className: "btn-fill", type: "submit" }, "進入 Upload ", React.createElement("span", null, "→")),
+      React.createElement("div", { className: "gate-err" }, err)
+    )
+  );
+}
+
+// ── 上傳管理（後台） ──
+function AdminPage({ works, api }) {
+  const empty = { title: '', en: '', cat: 'event', year: 2026, client: '', desc: '', featured: false };
+  const [form, setForm] = useState(empty);
+  const [files, setFiles] = useState([]);
+  const [previews, setPreviews] = useState([]);
+  const [coverIdx, setCoverIdx] = useState(0);
+  const igNow = (PROFILE.socials.find(x => /instagram/i.test(x[0])) || ['', ''])[1];
+  const [pf, setPf] = useState({
+    zh: PROFILE.zh,
+    en: PROFILE.en,
+    email: PROFILE.email,
+    instagram: igNow,
+    phone: PROFILE.phone
+  });
+  const [pfMsg, setPfMsg] = useState('');
+  const inpPortrait = useRef(null);
+  const [over, setOver] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(null);
+  const [caps, setCaps] = useState({});
+  const [overP, setOverP] = useState(false);
+  // 雙擊確認狀態（取代原生 confirm()）
+  const [confirmKey, setConfirmKey] = useState(null);
+  const confirmTimer = useRef(null);
+  const askConfirm = (key, action) => {
+    if (confirmKey === key) {
+      clearTimeout(confirmTimer.current);
+      setConfirmKey(null);
+      action();
+    } else {
+      setConfirmKey(key);
+      clearTimeout(confirmTimer.current);
+      confirmTimer.current = setTimeout(() => setConfirmKey(null), 3000);
+    }
+  };
+  useEffect(() => () => clearTimeout(confirmTimer.current), []);
+
+  const inp = useRef(null);
+  const inpP = useRef(null);
+  const cur = editing ? works.find(w => w.id === editing) : null;
+
+  const pick = fl => {
+    const arr = Array.from(fl || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!arr.length) return;
+    setFiles(arr);
+    setCoverIdx(0);
+    setPreviews(arr.map(f => URL.createObjectURL(f)));
+  };
+  const set = k => e => setForm({
+    ...form,
+    [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value
+  });
+  const submit = async e => {
+    e.preventDefault();
+    if (editing) {
+      api.editWork(editing, { ...form, year: +form.year });
+      setMsg('已更新作品並同步至雲端');
+      setEditing(null);
+      setForm(empty);
+      return;
+    }
+    if (!files.length) {
+      setMsg('請先選擇作品圖片');
+      return;
+    }
+    const id = await api.addWork({ ...form, year: +form.year }, files, coverIdx);
+    setForm(empty);
+    setFiles([]);
+    setPreviews([]);
+    setMsg('上傳成功！已加入作品列表並同步至雲端');
+    setTimeout(() => go(`#/work/${id}`), 700);
+  };
+  const startEdit = w => {
+    setEditing(w.id);
+    setForm({
+      title: w.title,
+      en: w.en || '',
+      cat: w.cat,
+      year: w.year,
+      client: w.client || '',
+      desc: w.desc || '',
+      featured: !!w.featured
+    });
+    setPreviews([]);
+    setFiles([]);
+    setCaps({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const capVal = p => caps[p.id] !== undefined ? caps[p.id] : p.cap || '';
+
+  return React.createElement("div", { className: "admin" },
+    React.createElement("section", { className: "pg-head" },
+      React.createElement(LineReveal, { lines: ['Upload'], className: "pg-title" }),
+      React.createElement(Reveal, { className: "pg-sub", delay: 150 },
+        FB ? "上傳管理 — 新增、編輯、移除你的作品（已啟用 Firebase 雲端即時同步）"
+          : "上傳管理 — 新增、編輯、移除你的作品（資料儲存在此瀏覽器）"
+      )
+    ),
+    React.createElement("form", { className: "ad-form", onSubmit: submit },
+      React.createElement("div", {
+        className: `ad-drop ${over ? 'over' : ''} ${previews.length ? 'has' : ''}`,
+        onClick: () => !editing && inp.current.click(),
+        onDragOver: e => { e.preventDefault(); setOver(true); },
+        onDragLeave: () => setOver(false),
+        onDrop: e => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }
+      }, previews.length ? React.createElement("div", { style: { width: '100%' } },
+        React.createElement("img", { src: previews[coverIdx] || previews[0], alt: "", style: { maxHeight: 430 } }),
+        previews.length > 1 && React.createElement(React.Fragment, null,
+          React.createElement("div", { className: "ad-drop-multi" },
+            previews.map((p, k) => React.createElement("img", {
+              key: k,
+              src: p,
+              alt: "",
+              className: k === coverIdx ? 'cv' : '',
+              title: "設為封面",
+              onClick: e => { e.stopPropagation(); setCoverIdx(k); }
+            }))
+          ),
+          React.createElement("p", { className: "ad-drop-tip" }, "點選縮圖指定「封面」（首頁主要縮圖）· 目前封面：第 ", coverIdx + 1, " 張")
+        ),
+        React.createElement("span", { className: "ad-drop-count" }, previews.length, " 張照片")
+      ) : React.createElement("div", { className: "ad-drop-t" },
+        React.createElement("span", { className: "ad-plus" }, "+"),
+        React.createElement("b", null, "拖曳作品照片到這裡"),
+        React.createElement("small", null, "或點擊選擇檔案 · 可一次選多張 · JPG / PNG · 自動壓縮")
+      ),
+        React.createElement("input", { ref: inp, type: "file", accept: "image/*", multiple: true, hidden: true, onChange: e => pick(e.target.files) })
+      ),
+      React.createElement("div", { className: "ad-fields" },
+        React.createElement("div", { className: "lbl" }, editing ? '編輯作品 Edit' : '作品資訊 Details'),
+        React.createElement("label", { className: "fld" }, React.createElement("input", { required: true, value: form.title, onChange: set('title'), placeholder: " " }), React.createElement("span", null, "作品名稱 *")),
+        React.createElement("label", { className: "fld" }, React.createElement("input", { value: form.en, onChange: set('en'), placeholder: " " }), React.createElement("span", null, "英文名稱 English title")),
+        React.createElement("div", { className: "ad-2" },
+          React.createElement("label", { className: "fld sel" },
+            React.createElement("select", { value: form.cat, onChange: set('cat') },
+              CATS.filter(c => c.key !== 'all').map(c => React.createElement("option", { key: c.key, value: c.key }, c.zh))
+            ),
+            React.createElement("span", null, "分類")
+          ),
+          React.createElement("label", { className: "fld" }, React.createElement("input", { type: "number", value: form.year, onChange: set('year'), placeholder: " " }), React.createElement("span", null, "年份"))
+        ),
+        React.createElement("label", { className: "fld" }, React.createElement("input", { value: form.client, onChange: set('client'), placeholder: " " }), React.createElement("span", null, "客戶 Client")),
+        React.createElement("label", { className: "fld" }, React.createElement("textarea", { rows: "3", value: form.desc, onChange: set('desc'), placeholder: " " }), React.createElement("span", null, "作品說明")),
+        React.createElement("label", { className: "chk" }, React.createElement("input", { type: "checkbox", checked: form.featured, onChange: set('featured') }), React.createElement("i", null), "設為首頁精選作品"),
+        React.createElement("div", { className: "ad-act" },
+          React.createElement("button", { className: "btn-fill", type: "submit" }, editing ? '儲存變更' : '上傳作品', " ", React.createElement("span", null, "→")),
+          editing && React.createElement("button", {
+            type: "button",
+            className: "btn-line",
+            onClick: () => { setEditing(null); setForm(empty); setPreviews([]); setFiles([]); }
+          }, "取消")
+        ),
+        msg && React.createElement("div", { className: "ad-msg" }, msg),
+        !editing && React.createElement("p", { className: "ad-photos-hint", style: { marginTop: 18, marginBottom: 0 } },
+          "上傳後可至下方作品庫點「編輯」，即可新增更多照片、編輯各張說明、調整順序與指定封面。"
+        )
+      )
+    ),
+    editing && cur && React.createElement("section", {
+      className: `ad-photos ${overP ? 'over' : ''}`,
+      onDragOver: e => { e.preventDefault(); setOverP(true); },
+      onDragLeave: () => setOverP(false),
+      onDrop: e => { e.preventDefault(); setOverP(false); api.addPhotos(cur.id, e.dataTransfer.files); }
+    },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Photos"),
+        React.createElement("h2", null, "照片管理 — ", cur.title),
+        React.createElement("button", { type: "button", className: "more", onClick: () => inpP.current.click() }, "＋ 新增照片")
+      ),
+      React.createElement("p", { className: "ad-photos-hint" },
+        "共 ", cur.photos.length, " 張。可拖曳檔案到此區塊一次新增多張；每張照片可編輯說明文字、左右調整排序、替換或刪除。 標記為「封面」的照片，會成為首頁與作品列表上這件作品的主要縮圖，並顯示在作品內頁最上方。"
+      ),
+      React.createElement("div", { className: "ad-photo-grid" },
+        cur.photos.map((p, k) => React.createElement("div", {
+          key: p.id,
+          className: `ad-photo ${cur.cover && cur.cover.id === p.id ? 'is-cover' : ''}`
+        },
+          React.createElement("div", { className: "ad-photo-img" },
+            React.createElement("img", { src: p.src, alt: "" }),
+            cur.cover && cur.cover.id === p.id && React.createElement("span", { className: "ad-photo-badge" }, "封面 COVER"),
+            React.createElement("span", { className: "ad-photo-no" }, pad(k + 1))
+          ),
+          React.createElement("label", { className: "fld fld-sm" },
+            React.createElement("textarea", {
+              rows: "2",
+              value: capVal(p),
+              onChange: e => setCaps({ ...caps, [p.id]: e.target.value }),
+              onBlur: e => {
+                api.setPhotoCaption(cur.id, p.id, e.target.value);
+                setCaps(c => { const n = { ...c }; delete n[p.id]; return n; });
+              },
+              placeholder: " "
+            }),
+            React.createElement("span", null, "照片說明 Caption")
+          ),
+          React.createElement("div", { className: "ad-photo-acts" },
+            React.createElement("button", { type: "button", onClick: () => api.setCover(cur.id, p.id), disabled: !!cur.cover && cur.cover.id === p.id, title: "設為首頁縮圖" }, React.createElement(Ico, { n: "star" }), "封面"),
+            React.createElement("button", { type: "button", onClick: () => api.movePhoto(cur.id, p.id, -1), disabled: k === 0, title: "往前" }, React.createElement(Ico, { n: "left" })),
+            React.createElement("button", { type: "button", onClick: () => api.movePhoto(cur.id, p.id, 1), disabled: k === cur.photos.length - 1, title: "往後" }, React.createElement(Ico, { n: "right" })),
+            React.createElement("label", { title: "替換這張照片" },
+              React.createElement(Ico, { n: "swap" }), "替換",
+              React.createElement("input", {
+                type: "file",
+                accept: "image/*",
+                hidden: true,
+                onChange: e => {
+                  const f = e.target.files[0];
+                  if (f) api.replacePhoto(cur.id, p.id, f);
+                  e.target.value = '';
+                }
+              })
+            ),
+            React.createElement("button", {
+              type: "button",
+              className: confirmKey === `photo:${p.id}` ? "danger confirming" : "danger",
+              title: "刪除",
+              onClick: () => {
+                if (cur.photos.length <= 1) {
+                  setMsg('每件作品至少要保留一張照片');
+                  return;
+                }
+                askConfirm(`photo:${p.id}`, () => api.removePhoto(cur.id, p.id));
+              }
+            }, React.createElement(Ico, { n: "trash" }), confirmKey === `photo:${p.id}` ? "確認刪除？" : "刪除")
+          )
+        )),
+        React.createElement("button", { type: "button", className: "ad-photo-add", onClick: () => inpP.current.click() },
+          React.createElement("span", null, "＋"),
+          React.createElement("small", null, "新增照片", React.createElement("br", null), "（可一次選多張）")
+        )
+      ),
+      React.createElement("input", {
+        ref: inpP,
+        type: "file",
+        accept: "image/*",
+        multiple: true,
+        hidden: true,
+        onChange: e => {
+          api.addPhotos(cur.id, e.target.files);
+          e.target.value = '';
+        }
+      })
+    ),
+    React.createElement("section", { className: "ad-profile" },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Profile"),
+        React.createElement("h2", null, "個人資訊"),
+        React.createElement("span", { className: "lbl", style: { marginLeft: 'auto' } }, "顯示於首頁主圖下方")
+      ),
+      React.createElement("div", { className: "ad-profile-grid" },
+        React.createElement("div", { className: "ad-profile-pic", onClick: () => inpPortrait.current.click() },
+          api.portrait ? React.createElement("img", { src: api.portrait, alt: "" })
+            : React.createElement("span", null, "＋", React.createElement("small", null, "上傳我的照片")),
+          React.createElement("input", {
+            ref: inpPortrait,
+            type: "file",
+            accept: "image/*",
+            hidden: true,
+            onChange: e => {
+              const f = e.target.files[0];
+              if (f) api.setPortrait(f);
+              e.target.value = '';
+            }
+          })
+        ),
+        React.createElement("form", {
+          className: "ad-profile-f",
+          onSubmit: e => {
+            e.preventDefault();
+            api.setProfile(pf);
+            setPfMsg('個人資訊已更新並同步至雲端');
+            setTimeout(() => setPfMsg(''), 2500);
+          }
+        },
+          React.createElement("div", { className: "ad-2" },
+            React.createElement("label", { className: "fld" }, React.createElement("input", { value: pf.zh, onChange: e => setPf({ ...pf, zh: e.target.value }), placeholder: " " }), React.createElement("span", null, "姓名")),
+            React.createElement("label", { className: "fld" }, React.createElement("input", { value: pf.en, onChange: e => setPf({ ...pf, en: e.target.value }), placeholder: " " }), React.createElement("span", null, "英文名 English name"))
+          ),
+          React.createElement("div", { className: "ad-2" },
+            React.createElement("label", { className: "fld" }, React.createElement("input", { type: "email", value: pf.email, onChange: e => setPf({ ...pf, email: e.target.value }), placeholder: " " }), React.createElement("span", null, "Email"))
+          ),
+          React.createElement("label", { className: "fld" }, React.createElement("input", { type: "tel", value: pf.phone, onChange: e => setPf({ ...pf, phone: e.target.value }), placeholder: " " }), React.createElement("span", null, "手機號碼 Mobile")),
+          React.createElement("div", { className: "ad-act" },
+            React.createElement("button", { className: "btn-fill", type: "submit" }, "儲存個人資訊 ", React.createElement("span", null, "→"))
+          ),
+          pfMsg && React.createElement("div", { className: "ad-msg" }, pfMsg)
+        )
+      )
+    ),
+    React.createElement("section", { className: "ad-list" },
+      React.createElement("div", { className: "sec-head" },
+        React.createElement("span", { className: "lbl" }, "Library"),
+        React.createElement("h2", null, "作品庫 ", React.createElement("sup", null, works.length)),
+        React.createElement("button", {
+          className: "more",
+          style: confirmKey === 'reset' ? { color: 'var(--red)' } : undefined,
+          onClick: () => askConfirm('reset', () => api.reset())
+        }, confirmKey === 'reset' ? "再點一次確認還原預設" : "還原預設")
+      ),
+      works.map((w, i) => React.createElement("div", { key: w.id, className: "ad-row" },
+        React.createElement("span", { className: "ad-no" }, pad(i + 1)),
+        React.createElement("img", { src: w.img, alt: "" }),
+        React.createElement("div", { className: "ad-t" },
+          React.createElement("b", null, w.title),
+          React.createElement("small", null, catOf(w.cat).zh, " · ", w.year, w.featured ? ' · 精選' : '', w.custom ? ' · 已上傳' : '', " · ", w.photos ? w.photos.length : 1, " 張照片")
+        ),
+        React.createElement("div", { className: "ad-b" },
+          React.createElement("button", { onClick: () => startEdit(w) }, "編輯"),
+          React.createElement("button", {
+            className: confirmKey === `work:${w.id}` ? "confirming" : "",
+            onClick: () => askConfirm(`work:${w.id}`, () => api.removeWork(w.id))
+          }, confirmKey === `work:${w.id}` ? "確認移除？" : "移除")
+        )
+      ))
+    )
+  );
+}
+
+Object.assign(window, {
+  HomeEditorial,
+  WorksPage,
+  WorkDetail,
+  ContactPage,
+  AdminPage
+});
+</script>
+<script>window.__boot=Math.max(window.__boot||0,5);</script>
+<script>
+// 定版設定：雜誌編輯風格／宋體標題＋黑體內文／桌機 4 欄／開場 Loading 動畫
+const SITE = {
+  direction: 'editorial',
+  font: 'mixed',
+  cols: 4,
+  loader: true
+};
+
+function App() {
+  const t = SITE;
+  const route = useRoute();
+  const [works, api] = useWorks();
+  const scrollY = useScrollY();
+  const [loading, setLoading] = React.useState(() => {
+    const on = t.loader && !sessionStorage.getItem('yb_loaded');
+    if (on) document.body.classList.add('is-loading');
+    return on;
+  });
+  const [view, setView] = React.useState(route);
+  const [leaving, setLeaving] = React.useState(false);
+  const lastY = React.useRef(0);
+  const [navHid, setNavHid] = React.useState(false);
+
+  React.useEffect(() => {
+    if (route.page === view.page && route.id === view.id) {
+      setView(route);
+      return;
+    }
+    setLeaving(true);
+    const tm = setTimeout(() => {
+      setView(route);
+      setLeaving(false);
+      if (!sessionStorage.getItem('yb_scroll')) window.scrollTo(0, 0);
+    }, 380);
+    return () => clearTimeout(tm);
+  }, [route.page, route.id, JSON.stringify(route.params)]);
+
+  React.useEffect(() => {
+    setNavHid(scrollY > 200 && scrollY > lastY.current);
+    lastY.current = scrollY;
+  }, [scrollY]);
+
+  let page;
+  switch (view.page) {
+    case 'works':
+      page = React.createElement(WorksPage, { works: works, api: api, route: view, dir: t.direction, colsSetting: t.cols });
+      break;
+    case 'work':
+      page = React.createElement(WorkDetail, { works: works, api: api, route: view });
+      break;
+    case 'contact':
+      page = React.createElement(ContactPage, null);
+      break;
+    case 'admin':
+      page = React.createElement(AdminGate, { works: works, api: api });
+      break;
+    default:
+      page = React.createElement(HomeEditorial, { works: works, api: api, scrollY: scrollY });
+  }
+
+  return React.createElement(React.Fragment, null,
+    React.createElement(ChalkDefs, null),
+    loading && React.createElement(Loader, {
+      name: PROFILE.zh,
+      en: PROFILE.en,
+      onDone: () => {
+        sessionStorage.setItem('yb_loaded', 1);
+        setLoading(false);
+      }
+    }),
+    React.createElement("div", { className: navHid ? 'navwrap hid' : 'navwrap' },
+      React.createElement(Nav, { route: view, dir: t.direction })
+    ),
+    React.createElement("main", {
+      className: leaving ? 'leave' : '',
+      key: view.page + (view.id || ''),
+      "data-screen-label": view.page
+    }, page, React.createElement(Footer, null))
+  );
+}
+
+class BootBoundary extends React.Component {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  static getDerivedStateFromError(e) {
+    return { err: e };
+  }
+  componentDidCatch(e) {
+    if (window.__showBootError) window.__showBootError("渲染錯誤：" + (e && (e.message || String(e)) || "未知") + " — 請截圖回報");
+  }
+  render() {
+    if (this.state.err) {
+      return React.createElement("div", { style: { padding: "40px", fontFamily: "sans-serif", fontSize: "14px" } },
+        React.createElement("p", null, "畫面顯示異常，請截圖回報以下內容："),
+        React.createElement("pre", { style: { whiteSpace: "pre-wrap", fontSize: "12px" } },
+          String(this.state.err && (this.state.err.stack || this.state.err.message) || this.state.err)
+        )
+      );
+    }
+    return this.props.children;
+  }
+}
+
+try {
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    React.createElement(BootBoundary, null, React.createElement(App, null))
+  );
+  window.__boot = 7;
+} catch (e) {
+  if (window.__showBootError) window.__showBootError("啟動失敗：" + e.message);
+}
+</script>
+<script>window.__boot=Math.max(window.__boot||0,6);</script>
+</body>
+</html>
